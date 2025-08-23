@@ -10,24 +10,47 @@ const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
 // Test mode configuration
 const TEST_MODE = {
-  enabled: true,
-  maxSitesToTest: 4,
+  enabled: false, // Disable test mode to process all leads.txt URLs
+  maxSitesToTest: 15,
   showDetailedLogs: true,
   fixedTestUrls: [
-    'https://wthncoaching.com',
-    'https://www.copyblogger.com',
-    'https://amiethedatingcoach.com',
-    'https://www.tinder.com'
+    'https://www.gregfaxon.com/blog/20k-coach',
+    'https://luisazhou.com/blog/coaching-products/',
+    'https://www.innerlifeskills.com/free-life-coaching-course/'
   ]
 };
 
 // Lead qualification criteria
 const QUALIFICATION_CRITERIA = {
-  businessTypes: ['online coach', 'course creator', 'info product seller', 'digital educator'],
-  targetNiche: ['business coaching', 'personal development', 'marketing', 'entrepreneurship', 'health & wellness', 'fitness', 'mindfulness', 'productivity'],
+  businessTypes: ['online coach', 'course creator', 'info product seller', 'digital educator', 'coach trainer', 'mentor', 'consultant', 'trainer', 'instructor', 'facilitator'],
+  targetNiche: ['business coaching', 'personal development', 'marketing', 'entrepreneurship', 'health & wellness', 'fitness', 'mindfulness', 'productivity', 'coach training', 'mentoring', 'consulting', 'training', 'education'],
   haramKeywords: ['gambling', 'alcohol', 'pork', 'casino', 'betting', 'lottery', 'pornography', 'adult content', 'illegal services'],
   minLeadMagnetValue: 'free guide, checklist, template, course, webinar, or newsletter'
 };
+
+// Function to read URLs from leads.txt
+function readLeadsFromFile() {
+  try {
+    if (TEST_MODE.enabled) {
+      console.log('🧪 TEST MODE: Using fixed test URLs');
+      return TEST_MODE.fixedTestUrls;
+    }
+    
+    if (fs.existsSync('leads.txt')) {
+      const content = fs.readFileSync('leads.txt', 'utf8');
+      const urls = content.split('\n').filter(line => line.trim() && line.startsWith('http'));
+      console.log(`📖 Read ${urls.length} URLs from leads.txt`);
+      return urls;
+    } else {
+      console.log('⚠️ leads.txt not found, using test URLs');
+      return TEST_MODE.fixedTestUrls;
+    }
+  } catch (error) {
+    console.log('❌ Error reading leads.txt:', error.message);
+    console.log('⚠️ Falling back to test URLs');
+    return TEST_MODE.fixedTestUrls;
+  }
+}
 
 // Main execution function
 async function main() {
@@ -54,64 +77,82 @@ async function main() {
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(30000);
 
-    // Process test URLs
-    if (TEST_MODE.enabled) {
-      console.log(`🧪 TEST MODE: Processing ${TEST_MODE.maxSitesToTest} test URLs`);
+    // Process URLs from leads.txt or test URLs
+    const urlsToProcess = readLeadsFromFile();
+    const maxUrls = TEST_MODE.enabled ? TEST_MODE.maxSitesToTest : urlsToProcess.length;
+    
+    console.log(`🔍 Processing ${Math.min(maxUrls, urlsToProcess.length)} URLs`);
+    
+    const results = [];
+    const maxConcurrent = 3; // Process 3 URLs at once
+    
+    // Process URLs in batches for parallel execution
+    for (let i = 0; i < Math.min(maxUrls, urlsToProcess.length); i += maxConcurrent) {
+      const batch = urlsToProcess.slice(i, i + maxConcurrent);
+      console.log(`\n🚀 Processing batch ${Math.floor(i/maxConcurrent) + 1}: ${batch.length} URLs in parallel`);
       
-      const results = [];
-      for (let i = 0; i < Math.min(TEST_MODE.maxSitesToTest, TEST_MODE.fixedTestUrls.length); i++) {
-        const url = TEST_MODE.fixedTestUrls[i];
-        console.log(`\n--- Processing (${i + 1}/${TEST_MODE.maxSitesToTest}): ${url} ---`);
+      const batchPromises = batch.map(async (url, batchIndex) => {
+        const globalIndex = i + batchIndex;
+        console.log(`\n--- Processing (${globalIndex + 1}/${Math.min(maxUrls, urlsToProcess.length)}): ${url} ---`);
         
         try {
-          const result = await analyzeAndQualifyLead(page, url);
-          results.push(result);
-          
-          // Save results to file after each analysis
-          await saveResultsToFile(results);
-          
+          // Create a new page for each URL to avoid conflicts
+          const newPage = await browser.newPage();
+          const result = await analyzeAndQualifyLead(newPage, url);
+          await newPage.close();
+          return result;
         } catch (error) {
           console.error(`❌ Error processing ${url}:`, error.message);
-          results.push({ 
+          return { 
             url, 
             status: 'ERROR', 
             error: error.message,
             timestamp: new Date().toISOString()
-          });
+          };
         }
+      });
+      
+      // Wait for batch to complete
+      const batchResults = await Promise.all(batchPromises);
+      results.push(...batchResults);
+      
+      // Save results after each batch
+      await saveResultsToFile(results);
+      
+      // Small delay between batches to be respectful
+      if (i + maxConcurrent < Math.min(maxUrls, urlsToProcess.length)) {
+        console.log('⏱️ Waiting 2 seconds before next batch...');
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
-      
-      // Final summary
-      console.log('\n📊 FINAL RESULTS SUMMARY:');
-      const qualified = results.filter(r => r.status === 'QUALIFIED');
-      const rejected = results.filter(r => r.status === 'REJECTED');
-      const errors = results.filter(r => r.status === 'ERROR');
-      
-      console.log(`✅ Qualified: ${qualified.length}`);
-      console.log(`❌ Rejected: ${rejected.length}`);
-      console.log(`⚠️ Errors: ${errors.length}`);
-      
-      if (qualified.length > 0) {
-        console.log('\n🎯 QUALIFIED LEADS:');
-        qualified.forEach(r => {
-          console.log(`   • ${r.url}`);
-          console.log(`     Business: ${r.businessType}`);
-          console.log(`     Niche: ${r.niche || 'Unknown'}`);
-          console.log(`     Context: ${r.context || 'Unknown'}`);
-          console.log(`     Lead Magnet: ${r.leadMagnet.title}`);
-          console.log(`     Reason: ${r.qualificationReason}`);
-        });
-      }
-      
-      if (rejected.length > 0) {
-        console.log('\n🚫 REJECTED LEADS:');
-        rejected.forEach(r => {
-          console.log(`   • ${r.url} - ${r.rejectionReason}`);
-        });
-      }
-      
-    } else {
-      console.log('🔍 Production mode - no test URLs configured');
+    }
+    
+    // Final summary
+    console.log('\n📊 FINAL RESULTS SUMMARY:');
+    const qualified = results.filter(r => r.status === 'QUALIFIED');
+    const rejected = results.filter(r => r.status === 'REJECTED');
+    const errors = results.filter(r => r.status === 'ERROR');
+    
+    console.log(`✅ Qualified: ${qualified.length}`);
+    console.log(`❌ Rejected: ${rejected.length}`);
+    console.log(`⚠️ Errors: ${errors.length}`);
+    
+    if (qualified.length > 0) {
+      console.log('\n🎯 QUALIFIED LEADS:');
+      qualified.forEach(r => {
+        console.log(`   • ${r.url}`);
+        console.log(`     Business: ${r.businessType}`);
+        console.log(`     Niche: ${r.niche || 'Unknown'}`);
+        console.log(`     Context: ${r.context || 'Unknown'}`);
+        console.log(`     Lead Magnet: ${r.leadMagnet.title}`);
+        console.log(`     Reason: ${r.qualificationReason}`);
+      });
+    }
+    
+    if (rejected.length > 0) {
+      console.log('\n🚫 REJECTED LEADS:');
+      rejected.forEach(r => {
+        console.log(`   • ${r.url} - ${r.rejectionReason}`);
+      });
     }
 
   } catch (error) {
@@ -203,7 +244,8 @@ async function analyzeAndQualifyLead(page, url) {
         leadMagnet: leadMagnetAnalysis,
         qualificationReason: finalQualification.reason,
         niche: businessAnalysis.niche,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        optInUrl: leadMagnetAnalysis.optInUrl || null // Track where opt-in was found
       };
     } else {
       console.log('❌ Lead rejected in final check');
@@ -239,7 +281,7 @@ async function analyzeBusinessWithDeepSeek(page) {
       };
     });
     
-    const prompt = `Analyze this website and determine if it's an online coach or course creator.
+    const prompt = `Analyze this website and determine if it's an online coach, course creator, mentor, consultant, or info product business.
 
 WEBSITE CONTENT:
 Title: "${pageContent.title}"
@@ -249,18 +291,18 @@ Body Text: "${pageContent.bodyText.substring(0, 3000)}..."
 
 RESPOND IN THIS FORMAT:
 IS_COACH: YES/NO
-BUSINESS_TYPE: [What type of business this is - online coach, course creator, info product seller, etc.]
+BUSINESS_TYPE: [What type of business this is - online coach, course creator, mentor, consultant, trainer, etc.]
 NICHE: [What niche they operate in - business, health, fitness, marketing, etc.]
 CONTEXT: [Brief description of what this business does and who they serve]
 REASON: [Why you classified it this way - specific evidence from the content]
 
-Focus on whether they teach, coach, or sell educational content online.`;
+Focus on whether they teach, coach, mentor, consult, or sell educational content online. Include businesses that train other coaches or serve the coaching industry.`;
 
     if (!DEEPSEEK_API_KEY) {
       // Local heuristic fallback if no key
       const lowered = pageContent.bodyText.toLowerCase();
-      const isTarget = /(course|coaching|coach|workshop|training|masterclass|newsletter|subscribe|opt.?in)/.test(lowered);
-      const hasNiche = /(business|marketing|entrepreneur|productivity|fitness|wellness|mindfulness|personal.?development)/.test(lowered);
+      const isTarget = /(course|coaching|coach|workshop|training|masterclass|newsletter|subscribe|opt.?in|mentor|consultant|instructor|facilitator)/.test(lowered);
+      const hasNiche = /(business|marketing|entrepreneur|productivity|fitness|wellness|mindfulness|personal.?development|education|consulting)/.test(lowered);
       
       return { 
         isTargetNiche: isTarget && hasNiche, 
@@ -316,8 +358,8 @@ Focus on whether they teach, coach, or sell educational content online.`;
     // Fallback: simple heuristic if AI fails
     const pageContent = await page.evaluate(() => document.body.innerText || '');
     const lowered = pageContent.toLowerCase();
-    const isTarget = /(course|coaching|coach|workshop|training|masterclass|newsletter|subscribe)/.test(lowered);
-    const hasNiche = /(business|marketing|entrepreneur|productivity|fitness|wellness|mindfulness)/.test(lowered);
+    const isTarget = /(course|coaching|coach|workshop|training|masterclass|newsletter|subscribe|mentor|consultant|instructor|facilitator)/.test(lowered);
+    const hasNiche = /(business|marketing|entrepreneur|productivity|fitness|wellness|mindfulness|education|consulting)/.test(lowered);
     
     return { 
       isTargetNiche: isTarget && hasNiche, 
@@ -437,11 +479,12 @@ Check for: alcohol, gambling, adult content, dating sites, relationship apps, un
 // Analyze lead magnet value using DeepSeek AI
 async function analyzeLeadMagnet(page) {
   try {
+    // First, get the initial page analysis
     const leadMagnetInfo = await page.evaluate(() => {
       // Look for opt-in forms
       const forms = document.querySelectorAll('form');
       const emailInputs = document.querySelectorAll('input[type="email"], input[name*="mail" i]');
-      const hasOptInForm = forms.length > 0 && emailInputs.length > 0;
+      let hasOptInForm = forms.length > 0 && emailInputs.length > 0;
       
       // Look for lead magnet content
       const leadMagnetSelectors = [
@@ -477,13 +520,136 @@ async function analyzeLeadMagnet(page) {
         if (description) break;
       }
       
+      // Look for CTA buttons that might lead to opt-ins
+      const ctaButtons = document.querySelectorAll('a, button');
+      const hasCTAs = Array.from(ctaButtons).some(btn => {
+        const text = btn.innerText.toLowerCase();
+        return text.includes('download') || text.includes('get') || text.includes('free') || 
+               text.includes('guide') || text.includes('access') || text.includes('sign up') ||
+               text.includes('opt-in') || text.includes('newsletter') || text.includes('pdf') ||
+               text.includes('ebook') || text.includes('checklist') || text.includes('template') ||
+               text.includes('start') || text.includes('join') || text.includes('enroll');
+      });
+      
+      // Get CTA button details for interactive testing
+      const ctaButtonDetails = Array.from(ctaButtons)
+        .filter(btn => {
+          const text = btn.innerText.toLowerCase();
+          return text.includes('download') || text.includes('get') || text.includes('free') || 
+                 text.includes('guide') || text.includes('access') || text.includes('sign up') ||
+                 text.includes('opt-in') || text.includes('newsletter') || text.includes('pdf') ||
+                 text.includes('ebook') || text.includes('checklist') || text.includes('template') ||
+                 text.includes('start') || text.includes('join') || text.includes('enroll');
+        })
+        .map(btn => ({
+          text: btn.innerText.trim(),
+          href: btn.href || null,
+          type: btn.tagName.toLowerCase(),
+          isClickable: btn.onclick || btn.href,
+          priority: getButtonPriority(btn.innerText.toLowerCase())
+        }));
+      
+      // Sort buttons by priority (most promising first)
+      ctaButtonDetails.sort((a, b) => b.priority - a.priority);
+      
+      function getButtonPriority(text) {
+        if (text.includes('free') && text.includes('pdf')) return 10; // Highest priority
+        if (text.includes('free') && (text.includes('guide') || text.includes('course'))) return 9;
+        if (text.includes('download') && text.includes('free')) return 8;
+        if (text.includes('get') && text.includes('free')) return 7;
+        if (text.includes('free')) return 6;
+        if (text.includes('pdf') || text.includes('guide')) return 5;
+        if (text.includes('download') || text.includes('get')) return 4;
+        return 1; // Default priority
+      }
+      
       return {
         hasOptInForm,
+        hasCTAs,
+        ctaButtonDetails,
         title: title || 'Unknown',
         description: description || 'No description found',
         bodyText: document.body.innerText || ''
       };
     });
+    
+    // Now try to interact with CTA buttons to find hidden opt-ins
+    let hasHiddenOptIn = false;
+    let hiddenOptInDetails = null;
+    let optInUrl = null; // Track where we found the opt-in form
+    
+    if (leadMagnetInfo.hasCTAs && !leadMagnetInfo.hasOptInForm) {
+      console.log('🔍 Found CTA buttons but no visible form - checking for hidden opt-ins...');
+      
+      // Only test the top 2 most promising buttons to avoid infinite clicking
+      const buttonsToTest = leadMagnetInfo.ctaButtonDetails.slice(0, 2);
+      console.log(`  🎯 Testing top ${buttonsToTest.length} priority buttons: ${buttonsToTest.map(b => `"${b.text}"`).join(', ')}`);
+      
+      for (const button of buttonsToTest) {
+        try {
+          console.log(`  🖱️ Testing button: "${button.text}" (Priority: ${button.priority})`);
+          
+          if (button.href) {
+            // If it's a link, navigate to it
+            console.log(`    🔗 Following link: ${button.href}`);
+            await page.goto(button.href, { waitUntil: 'domcontentloaded', timeout: 15000 });
+            await page.waitForTimeout(2000);
+            
+            // Check if the new page has an opt-in form
+            const newPageOptIn = await page.evaluate(() => {
+              const forms = document.querySelectorAll('form');
+              const emailInputs = document.querySelectorAll('input[type="email"], input[name*="mail" i]');
+              return forms.length > 0 && emailInputs.length > 0;
+            });
+            
+            if (newPageOptIn) {
+              hasHiddenOptIn = true;
+              hiddenOptInDetails = `Found opt-in form after clicking "${button.text}" button`;
+              optInUrl = button.href;
+              console.log(`  ✅ Found hidden opt-in form on linked page: ${button.href}`);
+              break;
+            } else {
+              console.log(`    ❌ No opt-in form found on linked page`);
+            }
+          } else {
+            // If it's a button, try clicking it
+            try {
+              console.log(`    🖱️ Clicking button on current page`);
+              await page.click(`text="${button.text}"`);
+              await page.waitForTimeout(2000);
+              
+              // Check if clicking revealed an opt-in form
+              const revealedOptIn = await page.evaluate(() => {
+                const forms = document.querySelectorAll('form');
+                const emailInputs = document.querySelectorAll('input[type="email"], input[name*="mail" i]');
+                return forms.length > 0 && emailInputs.length > 0;
+              });
+              
+              if (revealedOptIn) {
+                hasHiddenOptIn = true;
+                hiddenOptInDetails = `Found opt-in form after clicking "${button.text}" button`;
+                optInUrl = page.url(); // Current page URL after clicking
+                console.log(`  ✅ Found hidden opt-in form after clicking button!`);
+                break;
+              } else {
+                console.log(`    ❌ No opt-in form revealed after clicking`);
+              }
+            } catch (clickError) {
+              console.log(`  ⚠️ Could not click button: ${clickError.message}`);
+            }
+          }
+        } catch (buttonError) {
+          console.log(`  ⚠️ Error testing button: ${buttonError.message}`);
+        }
+      }
+      
+      // If we navigated away, go back to original page for final analysis
+      if (optInUrl && optInUrl !== page.url()) {
+        console.log(`  🔄 Returning to original page for final analysis`);
+        await page.goBack();
+        await page.waitForTimeout(1000);
+      }
+    }
     
     const prompt = `Check if this website has a lead magnet (something valuable they offer in exchange for email).
 
@@ -491,6 +657,11 @@ WEBSITE CONTENT:
 Title: "${leadMagnetInfo.title}"
 Description: "${leadMagnetInfo.description}"
 Has Opt-in Form: ${leadMagnetInfo.hasOptInForm ? 'YES' : 'NO'}
+Has CTA Buttons: ${leadMagnetInfo.hasCTAs ? 'YES' : 'NO'}
+Hidden Opt-in Found: ${hasHiddenOptIn ? 'YES' : 'NO'}
+Hidden Opt-in Details: ${hiddenOptInDetails || 'NONE'}
+Opt-in Found At URL: ${optInUrl || 'NONE'}
+CTA Button Details: ${leadMagnetInfo.ctaButtonDetails ? JSON.stringify(leadMagnetInfo.ctaButtonDetails) : 'NONE'}
 Body Text: "${leadMagnetInfo.bodyText.substring(0, 3000)}..."
 
 RESPOND IN THIS FORMAT:
@@ -498,7 +669,7 @@ HAS_LEAD_MAGNET: YES/NO
 WHAT_OFFERING: [What they're offering - guide, checklist, course, webinar, etc.]
 REASON: [Why you think they do or don't have a lead magnet]
 
-Focus on whether they offer something valuable in exchange for email addresses.`;
+IMPORTANT: If they have CTA buttons (Download, Get Free, PDF, etc.) but no visible form, they likely have a lead magnet on another page or in a popup. Consider this in your analysis.`;
 
     if (!DEEPSEEK_API_KEY) {
       // Fallback to basic check if no API key
@@ -512,16 +683,21 @@ Focus on whether they offer something valuable in exchange for email addresses.`
                            bodyText.includes('newsletter') ||
                            bodyText.includes('opt-in');
       
-      const isValuable = leadMagnetInfo.hasOptInForm && hasLeadMagnet;
+            // Consider CTA buttons as potential lead magnets even without visible forms
+      const isValuable = (leadMagnetInfo.hasOptInForm && hasLeadMagnet) || 
+                         (leadMagnetInfo.hasCTAs && hasLeadMagnet);
       
       return {
         hasValuableLeadMagnet: isValuable,
         title: leadMagnetInfo.title,
         description: leadMagnetInfo.description,
-        reason: isValuable ? 'Has opt-in form and lead magnet content (basic check)' : 'No opt-in form or clear lead magnet (basic check)',
+        reason: isValuable ? 
+          (leadMagnetInfo.hasOptInForm ? 'Has opt-in form and lead magnet content' : 'Has CTA buttons and lead magnet content - likely hidden opt-in') : 
+          'No opt-in form or clear lead magnet content',
         leadMagnetType: hasLeadMagnet ? 'Detected via keywords' : 'Unknown',
-        aiResponse: 'No API key - using basic fallback',
-        confidence: 'LOW'
+        aiResponse: 'No API key - using enhanced fallback',
+        confidence: 'MEDIUM',
+        optInUrl: hasHiddenOptIn ? optInUrl : null
       };
     }
 
@@ -749,6 +925,19 @@ async function saveResultsToFile(results) {
     
     fs.writeFileSync(filename, JSON.stringify(data, null, 2));
     console.log(`💾 Results saved to ${filename}`);
+    
+    // Save qualified leads to separate file with opt-in URL tracking
+    const qualifiedLeads = results.filter(r => r.status === 'QUALIFIED');
+    if (qualifiedLeads.length > 0) {
+      const qualifiedContent = qualifiedLeads.map(lead => 
+        `${lead.url}\t${lead.optInUrl || ''}\t${lead.businessType}\t${lead.niche || 'Unknown'}\t${lead.leadMagnet?.title || 'Unknown'}`
+      ).join('\n');
+      
+      // Write header
+      const header = 'Original URL\tOpt-in Found At URL\tBusiness Type\tNiche\tLead Magnet Title\n';
+      fs.writeFileSync('qualified-leads.txt', header + qualifiedContent);
+      console.log(`💾 Saved ${qualifiedLeads.length} qualified leads to qualified-leads.txt`);
+    }
     
   } catch (error) {
     console.error('❌ Failed to save results:', error.message);
