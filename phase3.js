@@ -2900,12 +2900,12 @@ async function getDomainsForScreenshots() {
   }
 }
 
-// 📸 Generate simple email header screenshot for a specific domain
+// 📸 Generate pixel-perfect Gmail email row screenshot for a specific domain
 async function captureEmailScreenshot(domainData, oauth2Client) {
   const { domain, firstEmail, founder } = domainData;
   
   try {
-    console.log(`📧 Generating email header screenshot for ${domain}...`);
+    console.log(`📧 Generating Gmail email row screenshot for ${domain}...`);
     
     // Launch Puppeteer
     const browser = await puppeteer.launch({
@@ -2920,127 +2920,167 @@ async function captureEmailScreenshot(domainData, oauth2Client) {
     try {
       const page = await browser.newPage();
       
-      // Set viewport for email header (small and focused)
-      await page.setViewport({ width: 500, height: 200 });
+      // Set viewport for focused email row screenshot
+      await page.setViewport({ width: 800, height: 200 });
       
       // Get real email data from the API
       const emailSubject = firstEmail?.subject || 'Welcome Email';
       const emailDate = firstEmail?.date || new Date().toLocaleDateString();
-      const senderEmail = firstEmail?.from || `noreply@${domain}`;
+      const senderName = founder || 'Unknown Sender';
       
-      // Create a simple, clean email header HTML that looks like Gmail
-      const emailHeaderHTML = `
+      // Create pixel-perfect Gmail email row (just like real Gmail)
+      const emailRowHTML = `
         <!DOCTYPE html>
         <html>
         <head>
           <meta charset="UTF-8">
-          <title>Email Header - ${domain}</title>
+          <title>Gmail Email Row - ${domain}</title>
           <style>
-            body { 
-              font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-              margin: 0; 
+            /* Gmail's exact fonts and colors */
+            @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap');
+            
+            * {
+              margin: 0;
               padding: 0;
-              background: white;
+              box-sizing: border-box;
             }
-            .email-header {
-              border: 1px solid #e0e0e0;
-              border-radius: 4px;
-              background: white;
-              padding: 16px;
-              margin: 8px;
+            
+            body { 
+              font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+              background: #ffffff;
+              margin: 0;
+              padding: 0;
             }
-            .sender-info {
+            
+            /* Gmail email row container - exact spacing and colors */
+            .gmail-email-row {
+              width: 100%;
+              background: #ffffff;
+              border-bottom: 1px solid #f1f3f4;
               display: flex;
               align-items: center;
-              margin-bottom: 12px;
+              padding: 8px 16px;
+              min-height: 40px;
+              cursor: pointer;
             }
-            .sender-avatar {
-              width: 32px;
-              height: 32px;
-              border-radius: 50%;
-              background: #4285f4;
-              color: white;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-weight: bold;
-              font-size: 14px;
-              margin-right: 12px;
+            
+            .gmail-email-row:hover {
+              background: #f8f9fa;
             }
-            .sender-details {
-              flex: 1;
+            
+            /* Gmail's exact checkbox styling */
+            .email-checkbox {
+              width: 18px;
+              height: 18px;
+              border: 2px solid #dadce0;
+              border-radius: 2px;
+              margin-right: 16px;
+              cursor: pointer;
+              background: #ffffff;
             }
-            .sender-name {
-              font-weight: 500;
+            
+            /* Gmail's exact star styling */
+            .email-star {
+              color: #dadce0;
+              font-size: 18px;
+              margin-right: 16px;
+              cursor: pointer;
+              width: 20px;
+              text-align: center;
+              line-height: 20px;
+            }
+            
+            .email-star.starred {
+              color: #f4b400;
+            }
+            
+            /* Gmail's exact sender name styling */
+            .email-sender {
+              width: 200px;
               color: #202124;
               font-size: 14px;
-              margin-bottom: 2px;
+              font-weight: 500;
+              margin-right: 16px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              line-height: 20px;
             }
-            .sender-email {
-              color: #5f6368;
-              font-size: 12px;
-            }
+            
+            /* Gmail's exact subject line styling */
             .email-subject {
-              font-weight: 500;
+              flex: 1;
               color: #202124;
-              font-size: 16px;
-              margin-bottom: 8px;
-              line-height: 1.4;
-            }
-            .email-meta {
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              font-size: 12px;
-              color: #5f6368;
-            }
-            .email-date {
-              color: #5f6368;
-            }
-            .domain-tag {
-              background: #e8f0fe;
-              color: #1a73e8;
-              padding: 2px 8px;
-              border-radius: 12px;
-              font-size: 11px;
+              font-size: 14px;
               font-weight: 500;
+              margin-right: 16px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              line-height: 20px;
+            }
+            
+            /* Gmail's exact preview text styling */
+            .email-preview {
+              width: 200px;
+              color: #5f6368;
+              font-size: 14px;
+              margin-right: 16px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              line-height: 20px;
+            }
+            
+            /* Gmail's exact date styling */
+            .email-date {
+              width: 100px;
+              color: #5f6368;
+              font-size: 12px;
+              text-align: right;
+              line-height: 20px;
+            }
+            
+            /* Gmail's exact unread styling */
+            .gmail-email-row.unread {
+              background: #f8f9fa;
+            }
+            
+            .gmail-email-row.unread .email-sender,
+            .gmail-email-row.unread .email-subject {
+              font-weight: 600;
             }
           </style>
         </head>
         <body>
-          <div class="email-header">
-            <div class="sender-info">
-              <div class="sender-avatar">${founder.charAt(0).toUpperCase()}</div>
-              <div class="sender-details">
-                <div class="sender-name">${founder}</div>
-                <div class="sender-email">${senderEmail}</div>
-              </div>
-            </div>
+          <!-- Single Gmail email row - pixel perfect -->
+          <div class="gmail-email-row unread">
+            <input type="checkbox" class="email-checkbox">
+            <div class="email-star">⭐</div>
+            <div class="email-sender">${senderName}</div>
             <div class="email-subject">${emailSubject}</div>
-            <div class="email-meta">
-              <div class="email-date">${emailDate}</div>
-              <div class="domain-tag">${domain}</div>
-            </div>
+            <div class="email-preview">- ${emailSubject.substring(0, 50)}...</div>
+            <div class="email-date">${emailDate}</div>
           </div>
         </body>
         </html>
       `;
       
       // Set the HTML content
-      await page.setContent(emailHeaderHTML);
+      await page.setContent(emailRowHTML);
       
       // Wait for content to render
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      // Take screenshot (small and focused)
-      const filename = `screenshots/${domain}-${founder}-email-header-${Date.now()}.png`;
+      // Take screenshot of just the email row
+      const filename = `screenshots/${domain}-${founder}-gmail-row-${Date.now()}.png`;
       
       await page.screenshot({
         path: filename,
         fullPage: false
       });
       
-      console.log(`✅ Email header screenshot saved: ${filename}`);
+      console.log(`✅ Gmail email row screenshot saved: ${filename}`);
       
       return {
         success: true,
@@ -3056,7 +3096,7 @@ async function captureEmailScreenshot(domainData, oauth2Client) {
     }
     
   } catch (error) {
-    console.error(`❌ Email header screenshot failed for ${domain}:`, error.message);
+    console.error(`❌ Gmail email row screenshot failed for ${domain}:`, error.message);
     
     return {
       success: false,
