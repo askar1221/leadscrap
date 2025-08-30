@@ -1,0 +1,8 @@
+{
+  "access_token": "ya29.A0AS3H6Ny5BAYxnx6uDFZKs31kPlLATvAZ9tU3tJibUgXgfv4FPrX8d8pCkCkWgDQFQ5Pf_A90dVii03LC-St9trGmcDoYl89B0FQY9E4N7E4AT_FGhdf8M-5NJm_ujO1_eVB19DbQIZHdv8mdUcCD3wmK7s-qaja6O8yq9C5IFHWEWaLST2b4WC9NWq9-yN062lxOz_MaCgYKAdYSARQSFQHGX2Mi5BnQbWUGv_HoueA2-b3ESg0206",
+  "refresh_token": "1//03-yPmtjlOdECCgYIARAAGAMSNwF-L9Irpn6L3XaTNFQ-2umGfL2-k0lgnU0JhM6LZ3zRfxt29T2g3gA7GZvaJL5pz2Vv-Hjmwdg",
+  "scope": "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.readonly",
+  "token_type": "Bearer",
+  "refresh_token_expires_in": 604799,
+  "expiry_date": 1755990421143
+}

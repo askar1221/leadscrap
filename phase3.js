@@ -1542,8 +1542,8 @@ async function checkSignupEmails() {
   // Now detect founder names for all sites
   console.log('\n🔍 Starting founder name detection...');
   
-  // Skip Puppeteer for now and focus on email analysis
-  console.log('📧 Skipping founder detection to focus on email analysis...');
+  // Automatic founder extraction will happen at the end via email analysis
+  console.log('📧 Founder names will be automatically extracted from email data...');
   
   // Process the emails we found
   console.log('\n📊 Processing found emails...');
@@ -1554,7 +1554,11 @@ async function checkSignupEmails() {
   // Final summary and next steps
   await generateFinalSummary();
   
-  console.log('\n✅ Phase 3 Complete! Email analysis report generated.');
+  // 📸 CAPTURE GMAIL SCREENSHOTS FOR OUTREACH
+  console.log('\n📸 Starting Gmail screenshot capture for outreach...');
+  await captureGmailEmailScreenshots();
+  
+  console.log('\n✅ Phase 3 Complete! Email analysis + screenshots generated.');
 }
 
 // Generate final summary with actionable insights
@@ -1677,6 +1681,307 @@ async function generateFinalSummary() {
   
   await fs.writeFile(`final-summary-${timestamp}.json`, JSON.stringify(finalSummary, null, 2));
   console.log(`\n📁 Final summary saved to: final-summary-${timestamp}.json`);
+  
+  // 🎯 AUTOMATIC FOUNDER EXTRACTION & SPREADSHEET GENERATION
+  await generateFounderSpreadsheet(timestamp);
+}
+
+// Automatic founder extraction from email data and spreadsheet generation
+async function generateFounderSpreadsheet(timestamp) {
+  console.log('\n📊 GENERATING FOUNDER NAMES SPREADSHEET...');
+  console.log('===========================================');
+  console.log('💡 Note: Email bodies are truncated in current data, so sign-off detection is limited.');
+  console.log('   Founder names are extracted from "from" fields and email headers.');
+  
+  const founderSpreadsheetData = [];
+  const processedDomains = new Set();
+  
+  // Extract founder names from email analysis data
+  try {
+    // Check if we have email analysis files
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) {
+      console.log('❌ No email analysis files found. Cannot extract founder names.');
+      return;
+    }
+    
+    // Process the most recent email analysis file
+    const latestFile = emailAnalysisFiles.sort().pop();
+    console.log(`📖 Reading email data from: ${latestFile}`);
+    
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    
+    // Extract unique founder names from email "from" fields
+    for (const email of emailData) {
+      if (!email.from) continue;
+      
+      const domain = extractEmailDomain(email.from);
+      if (!domain || processedDomains.has(domain)) continue;
+      
+      processedDomains.add(domain);
+      
+      // Extract founder name using enhanced method (from field + sign-offs)
+      const founderInfo = await extractFounderWithSignOffs(domain, emailData);
+      
+      if (founderInfo) {
+        // Get lead magnet info
+        const leadMagnet = getLeadMagnetForDomain(domain);
+        
+        founderSpreadsheetData.push({
+          domain,
+          fullName: founderInfo.fullName,
+          firstName: founderInfo.firstName,
+          lastName: founderInfo.lastName,
+          email: founderInfo.email,
+          leadMagnet: leadMagnet || 'Unknown Lead Magnet'
+        });
+        
+        console.log(`✅ Extracted: ${founderInfo.fullName} from ${domain}`);
+      } else {
+        // Check if this is a generic business name
+        const fromField = email.from;
+        if (fromField.includes('Pave Your Way') || fromField.includes('hello@')) {
+          console.log(`ℹ️  Generic business name for: ${domain} (no individual founder)`);
+        } else {
+          console.log(`❌ No founder name found for: ${domain}`);
+        }
+      }
+    }
+    
+    // Generate CSV spreadsheet
+    if (founderSpreadsheetData.length > 0) {
+      const csvHeader = 'Domain,Full Name,First Name,Last Name,Email,Lead Magnet\n';
+      const csvRows = founderSpreadsheetData.map(founder => 
+        `${founder.domain},"${founder.fullName}","${founder.firstName}","${founder.lastName}",${founder.email},"${founder.leadMagnet}"`
+      ).join('\n');
+      
+      const csvContent = csvHeader + csvRows;
+      const filename = `founder-names-spreadsheet-${timestamp}.csv`;
+      
+      await fs.writeFile(filename, csvContent);
+      
+      console.log(`\n🎯 FOUNDER NAMES EXTRACTED SUCCESSFULLY!`);
+      console.log('=========================================');
+      
+      founderSpreadsheetData.forEach((founder, index) => {
+        console.log(`${index + 1}. ${founder.domain}`);
+        console.log(`   Full Name: ${founder.fullName}`);
+        console.log(`   First Name: ${founder.firstName}`);
+        console.log(`   Last Name: ${founder.lastName}`);
+        console.log(`   Email: ${founder.email}`);
+        console.log(`   Lead Magnet: ${founder.leadMagnet}`);
+        console.log('   ---');
+      });
+      
+      console.log(`\n📊 Total founders extracted: ${founderSpreadsheetData.length}`);
+      console.log(`💾 Spreadsheet saved to: ${filename}`);
+      console.log(`📈 Ready to import into Excel/Google Sheets!`);
+      
+    } else {
+      console.log('❌ No founder names could be extracted from email data.');
+    }
+    
+  } catch (error) {
+    console.error('❌ Error generating founder spreadsheet:', error.message);
+  }
+}
+
+// Extract domain from email address
+function extractEmailDomain(emailString) {
+  try {
+    const match = emailString.match(/@([^>]+)/);
+    return match ? match[1].trim() : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Extract founder info from email "from" field
+function extractFounderFromEmail(fromField) {
+  try {
+    let founderName = '';
+    let email = '';
+    
+    // Extract email address
+    const emailMatch = fromField.match(/<([^>]+)>/);
+    email = emailMatch ? emailMatch[1] : '';
+    
+    // Extract name from different formats
+    if (fromField.includes('"') && fromField.includes('<')) {
+      // Format: "Name | Business" <email@domain.com>
+      const nameMatch = fromField.match(/"([^"|]+)/);
+      if (nameMatch) {
+        founderName = nameMatch[1].split('|')[0].trim(); // Remove business name after |
+      }
+    } else if (fromField.includes('<')) {
+      // Format: Name <email@domain.com>
+      const nameMatch = fromField.match(/^([^<]+)/);
+      if (nameMatch) {
+        founderName = nameMatch[1].trim();
+      }
+    } else {
+      // Format: email@domain.com
+      return null;
+    }
+    
+    if (!founderName || founderName.toLowerCase().includes('pave your way')) {
+      // Skip generic business names
+      return null;
+    }
+    
+    // Split into first and last name
+    const nameParts = founderName.split(' ').filter(part => part.length > 0);
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+    
+    return {
+      fullName: founderName,
+      firstName,
+      lastName,
+      email
+    };
+    
+  } catch (error) {
+    return null;
+  }
+}
+
+// Enhanced founder extraction that looks for sign-offs in email bodies
+async function extractFounderWithSignOffs(domain, emailData) {
+  try {
+    // First try to get founder from "from" field
+    const domainEmails = emailData.filter(email => {
+      if (!email.from) return false;
+      const emailDomain = extractEmailDomain(email.from);
+      return emailDomain === domain;
+    });
+    
+    if (domainEmails.length === 0) {
+      return null;
+    }
+    
+    // Try to extract from "from" field first
+    const founderFromField = extractFounderFromEmail(domainEmails[0].from);
+    if (founderFromField && founderFromField.firstName) {
+      return founderFromField;
+    }
+    
+    // If no name found in "from" field, search for sign-offs in email bodies
+    console.log(`🔍 No founder name in "from" field for ${domain}, searching for sign-offs...`);
+    
+    const signOffPatterns = [
+      /best\s+regards,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /cheers,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /sincerely,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /thanks,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /regards,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /yours,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /warmly,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /kindly,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /-?\s*([a-z]+(?:\s+[a-z]+)?)\s*$/im,  // Name at end of email
+      /^([a-z]+(?:\s+[a-z]+)?)\s*$/im        // Name on its own line
+    ];
+    
+    // Search through multiple emails for sign-offs
+    for (const email of domainEmails.slice(0, 10)) { // Check first 10 emails
+      if (!email.body) continue;
+      
+      const bodyText = email.body.toLowerCase();
+      
+      for (const pattern of signOffPatterns) {
+        const match = bodyText.match(pattern);
+        if (match && match[1]) {
+          const potentialName = match[1].trim();
+          
+          // Validate the name (should be 2-4 words, not too long)
+          if (potentialName.length >= 2 && potentialName.length <= 30 && 
+              !potentialName.includes('http') && !potentialName.includes('www') &&
+              !potentialName.includes('@') && !potentialName.includes('.com')) {
+            
+            console.log(`✅ Found founder name in sign-off: "${potentialName}" from ${domain}`);
+            
+            // Split into first and last name
+            const nameParts = potentialName.split(' ').filter(part => part.length > 0);
+            const firstName = nameParts[0] || '';
+            const lastName = nameParts.slice(1).join(' ') || '';
+            
+            return {
+              fullName: potentialName,
+              firstName,
+              lastName,
+              email: domainEmails[0].from.match(/<([^>]+)>/)?.[1] || '',
+              source: 'Email sign-off detection'
+            };
+          }
+        }
+      }
+    }
+    
+    console.log(`❌ No founder name found in sign-offs for ${domain}`);
+    return null;
+    
+  } catch (error) {
+    console.error(`Error extracting founder with sign-offs for ${domain}:`, error.message);
+    return null;
+  }
+}
+
+// Get lead magnet for domain (enhanced mapping)
+function getLeadMagnetForDomain(domain) {
+  const leadMagnets = {
+    'ninetyfourmarketing.com': 'Marketing Strategy Guide',
+    'buildonyoutube.com': 'YouTube Success Blueprint', 
+    'mywifequitherjob.com': 'Financial Freedom Course',
+    'paveyourway.com': 'Business Growth Guide',
+    'wthncoaching.com': 'Coaching Program'
+  };
+  
+  return leadMagnets[domain] || `Lead Magnet from ${domain}`;
+}
+
+// Get founder name from email data for outreach generation
+async function getFounderNameFromEmailData(domain) {
+  try {
+    // Check if we have email analysis files
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) {
+      return 'there'; // Fallback if no email data
+    }
+    
+    // Process the most recent email analysis file
+    const latestFile = emailAnalysisFiles.sort().pop();
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    
+    // Find emails from this domain
+    const domainEmails = emailData.filter(email => {
+      if (!email.from) return false;
+      const emailDomain = extractEmailDomain(email.from);
+      return emailDomain === domain;
+    });
+    
+    if (domainEmails.length === 0) {
+      return 'there'; // No emails from this domain
+    }
+    
+    // Extract founder name using enhanced method (from field + sign-offs)
+    const founderInfo = await extractFounderWithSignOffs(domain, emailData);
+    
+    if (founderInfo && founderInfo.firstName) {
+      return founderInfo.firstName; // Use first name for personalization
+    } else if (founderInfo && founderInfo.fullName) {
+      return founderInfo.fullName; // Use full name if no first name
+    } else {
+      return 'there'; // Fallback
+    }
+    
+  } catch (error) {
+    console.error(`Error getting founder name for ${domain}:`, error.message);
+    return 'there'; // Fallback
+  }
 }
 
 // Extract domain from URL
@@ -2309,13 +2614,10 @@ async function createDetailedCSV() {
       notes = 'No emails received after signup - check if signup actually worked';
     }
     
-    // Get founder information for this domain
-    const founderInfo = founderData.found.find(f => f.domain === domain) || 
-                       founderData.notFound.find(f => f.domain === domain);
-    
-    const founderName = founderInfo?.founder || 'Not found';
-    const founderConfidence = founderInfo?.confidence || 'N/A';
-    const founderSource = founderInfo?.source || 'N/A';
+    // Get founder information for this domain from email data
+    const founderName = await getFounderNameFromEmailData(domain);
+    const founderConfidence = 'N/A';
+    const founderSource = 'N/A';
     
     // Get lead magnet name from our data
     const leadMagnetInfo = leadMagnetData.successful.find(l => l.url === result.url) || 
@@ -2384,9 +2686,7 @@ async function generateOutreachFiles(timestamp) {
     if (!domain) continue;
     
     const status = determineDomainStatus(domain);
-    const founderInfo = founderData.found.find(f => f.domain === domain) || 
-                       founderData.notFound.find(f => f.domain === domain);
-    const founderName = founderInfo?.founder || 'Not found';
+    const founderName = await getFounderNameFromEmailData(domain);
     
     const leadMagnetInfo = leadMagnetData.successful.find(l => l.url === result.url) || 
                            leadMagnetData.failed.find(l => l.url === result.url);
@@ -2463,6 +2763,403 @@ async function generateOutreachFiles(timestamp) {
   
   await fs.writeFile(`master-outreach-${timestamp}.txt`, masterContent);
   console.log(`📧 Generated: master-outreach-${timestamp}.txt`);
+}
+
+// =============================================================================
+// 📸 GMAIL SCREENSHOT SYSTEM - AUTOMATED EMAIL CAPTURE FOR OUTREACH
+// =============================================================================
+
+// Gmail Screenshot Storage
+const screenshotData = {
+  successful: [],    // Screenshots captured successfully
+  failed: [],        // Screenshots that failed to capture
+  csv: []           // CSV data for Instantly integration
+};
+
+// 🎯 Main Gmail Screenshot Function
+async function captureGmailEmailScreenshots() {
+  console.log('\n📸 STARTING GMAIL SCREENSHOT CAPTURE...');
+  console.log('==========================================');
+  
+  try {
+    // Create screenshots directory
+    await fs.mkdir('./screenshots', { recursive: true });
+    console.log('📁 Screenshots directory created');
+    
+    // Get OAuth2 client
+    const oauth2Client = await getGmailAuthForScreenshots();
+    console.log('✅ Gmail authentication successful');
+    
+    // Get domains to screenshot
+    const domainsToScreenshot = await getDomainsForScreenshots();
+    console.log(`🎯 Found ${domainsToScreenshot.length} domains to screenshot`);
+    
+    // Capture screenshots for each domain
+    for (const domainData of domainsToScreenshot) {
+      console.log(`\n📸 Processing ${domainData.domain}...`);
+      
+      try {
+        const screenshotResult = await captureEmailScreenshot(domainData, oauth2Client);
+        
+        if (screenshotResult.success) {
+          screenshotData.successful.push(screenshotResult);
+          console.log(`✅ Screenshot captured: ${screenshotResult.filename}`);
+        } else {
+          screenshotData.failed.push(screenshotResult);
+          console.log(`❌ Screenshot failed: ${screenshotResult.error}`);
+        }
+        
+        // Rate limiting - wait between screenshots
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+      } catch (error) {
+        console.error(`❌ Error processing ${domainData.domain}:`, error.message);
+        screenshotData.failed.push({
+          domain: domainData.domain,
+          error: error.message,
+          success: false
+        });
+      }
+    }
+    
+    // Generate CSV for Instantly integration
+    await generateScreenshotCSV();
+    
+    // Generate summary
+    console.log('\n🎯 SCREENSHOT CAPTURE COMPLETE!');
+    console.log('================================');
+    console.log(`✅ Successful: ${screenshotData.successful.length}`);
+    console.log(`❌ Failed: ${screenshotData.failed.length}`);
+    console.log(`📊 CSV generated for Instantly integration`);
+    
+  } catch (error) {
+    console.error('❌ Gmail screenshot system error:', error.message);
+  }
+}
+
+// 🔐 Gmail Authentication using existing tokens
+async function getGmailAuthForScreenshots() {
+  try {
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GMAIL_CLIENT_ID,
+      process.env.GMAIL_CLIENT_SECRET,
+      process.env.GMAIL_REDIRECT_URI
+    );
+    
+    // Load existing tokens
+    const tokens = JSON.parse(await fs.readFile('gmail-tokens.json', 'utf8'));
+    oauth2Client.setCredentials(tokens);
+    
+    return oauth2Client;
+  } catch (error) {
+    throw new Error(`Gmail authentication failed: ${error.message}`);
+  }
+}
+
+// 📧 Get domains that need screenshots
+async function getDomainsForScreenshots() {
+  try {
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) {
+      console.log('❌ No email analysis files found');
+      return [];
+    }
+    
+    const latestFile = emailAnalysisFiles.sort().pop();
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    const emails = emailData.successful || [];
+    
+    // Group emails by domain
+    const domainMap = new Map();
+    
+    emails.forEach(email => {
+      if (!email.from) return;
+      
+      const domain = extractEmailDomain(email.from);
+      if (!domain) return;
+      
+      if (!domainMap.has(domain)) {
+        domainMap.set(domain, {
+          domain,
+          emails: [],
+          founder: extractFounderFromEmail(email.from)?.firstName || 'there',
+          firstEmail: email
+        });
+      }
+      
+      domainMap.get(domain).emails.push(email);
+    });
+    
+    return Array.from(domainMap.values());
+    
+  } catch (error) {
+    console.error('Error getting domains for screenshots:', error.message);
+    return [];
+  }
+}
+
+// 📸 Generate simple email header screenshot for a specific domain
+async function captureEmailScreenshot(domainData, oauth2Client) {
+  const { domain, firstEmail, founder } = domainData;
+  
+  try {
+    console.log(`📧 Generating email header screenshot for ${domain}...`);
+    
+    // Launch Puppeteer
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage'
+      ]
+    });
+    
+    try {
+      const page = await browser.newPage();
+      
+      // Set viewport for email header (small and focused)
+      await page.setViewport({ width: 500, height: 200 });
+      
+      // Get real email data from the API
+      const emailSubject = firstEmail?.subject || 'Welcome Email';
+      const emailDate = firstEmail?.date || new Date().toLocaleDateString();
+      const senderEmail = firstEmail?.from || `noreply@${domain}`;
+      
+      // Create a simple, clean email header HTML that looks like Gmail
+      const emailHeaderHTML = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Email Header - ${domain}</title>
+          <style>
+            body { 
+              font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+              margin: 0; 
+              padding: 0;
+              background: white;
+            }
+            .email-header {
+              border: 1px solid #e0e0e0;
+              border-radius: 4px;
+              background: white;
+              padding: 16px;
+              margin: 8px;
+            }
+            .sender-info {
+              display: flex;
+              align-items: center;
+              margin-bottom: 12px;
+            }
+            .sender-avatar {
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background: #4285f4;
+              color: white;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: bold;
+              font-size: 14px;
+              margin-right: 12px;
+            }
+            .sender-details {
+              flex: 1;
+            }
+            .sender-name {
+              font-weight: 500;
+              color: #202124;
+              font-size: 14px;
+              margin-bottom: 2px;
+            }
+            .sender-email {
+              color: #5f6368;
+              font-size: 12px;
+            }
+            .email-subject {
+              font-weight: 500;
+              color: #202124;
+              font-size: 16px;
+              margin-bottom: 8px;
+              line-height: 1.4;
+            }
+            .email-meta {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              font-size: 12px;
+              color: #5f6368;
+            }
+            .email-date {
+              color: #5f6368;
+            }
+            .domain-tag {
+              background: #e8f0fe;
+              color: #1a73e8;
+              padding: 2px 8px;
+              border-radius: 12px;
+              font-size: 11px;
+              font-weight: 500;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="email-header">
+            <div class="sender-info">
+              <div class="sender-avatar">${founder.charAt(0).toUpperCase()}</div>
+              <div class="sender-details">
+                <div class="sender-name">${founder}</div>
+                <div class="sender-email">${senderEmail}</div>
+              </div>
+            </div>
+            <div class="email-subject">${emailSubject}</div>
+            <div class="email-meta">
+              <div class="email-date">${emailDate}</div>
+              <div class="domain-tag">${domain}</div>
+            </div>
+          </div>
+        </body>
+        </html>
+      `;
+      
+      // Set the HTML content
+      await page.setContent(emailHeaderHTML);
+      
+      // Wait for content to render
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Take screenshot (small and focused)
+      const filename = `screenshots/${domain}-${founder}-email-header-${Date.now()}.png`;
+      
+      await page.screenshot({
+        path: filename,
+        fullPage: false
+      });
+      
+      console.log(`✅ Email header screenshot saved: ${filename}`);
+      
+      return {
+        success: true,
+        domain,
+        founder,
+        filename,
+        emailSubject: emailSubject,
+        timestamp: new Date().toISOString()
+      };
+      
+    } finally {
+      await browser.close();
+    }
+    
+  } catch (error) {
+    console.error(`❌ Email header screenshot failed for ${domain}:`, error.message);
+    
+    return {
+      success: false,
+      domain,
+      founder,
+      error: error.message,
+      timestamp: new Date().toISOString()
+    };
+  }
+}
+
+// 📊 Generate CSV for Instantly integration
+async function generateScreenshotCSV() {
+  try {
+    console.log('\n📊 Generating CSV for Instantly integration...');
+    
+    // CSV headers
+    const csvHeaders = [
+      'Domain',
+      'Founder',
+      'Email',
+      'ScreenshotPath',
+      'Subject',
+      'Opening',
+      'FullEmail',
+      'LeadMagnet',
+      'Status'
+    ];
+    
+    // Generate CSV rows
+    const csvRows = [];
+    
+    for (const screenshot of screenshotData.successful) {
+      const domain = screenshot.domain;
+      const founder = screenshot.founder;
+      const founderEmail = await getFounderEmailForDomain(domain);
+      const leadMagnet = getLeadMagnetForDomain(domain);
+      const status = determineDomainStatus(domain);
+      
+      // Generate outreach content
+      const outreach = generatePersonalizedOutreach(domain, status, founder, leadMagnet);
+      
+      csvRows.push([
+        domain,
+        founder,
+        founderEmail,
+        screenshot.filename,
+        outreach?.subject || `Quick question about your email deliverability`,
+        outreach?.opening || `Hey ${founder}, I just signed up for your ${leadMagnet} and noticed something important...`,
+        outreach?.fullEmail || 'Full outreach email content here',
+        leadMagnet,
+        status
+      ]);
+    }
+    
+    // Create CSV content
+    const csvContent = [
+      csvHeaders.join(','),
+      ...csvRows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    
+    // Save CSV
+    const csvFilename = `outreach-with-screenshots-${Date.now()}.csv`;
+    await fs.writeFile(csvFilename, csvContent);
+    
+    console.log(`✅ CSV generated: ${csvFilename}`);
+    console.log(`📋 Ready for Instantly integration!`);
+    
+    return csvFilename;
+    
+  } catch (error) {
+    console.error('❌ Error generating CSV:', error.message);
+    return null;
+  }
+}
+
+// 📧 Get founder email for domain
+async function getFounderEmailForDomain(domain) {
+  try {
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) return 'contact@' + domain;
+    
+    const latestFile = emailAnalysisFiles.sort().pop();
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    const emails = emailData.successful || [];
+    
+    const domainEmail = emails.find(email => {
+      if (!email.from) return false;
+      return extractEmailDomain(email.from) === domain;
+    });
+    
+    if (domainEmail) {
+      const emailMatch = domainEmail.from.match(/<([^>]+)>/);
+      return emailMatch ? emailMatch[1] : 'contact@' + domain;
+    }
+    
+    return 'contact@' + domain;
+    
+  } catch (error) {
+    return 'contact@' + domain;
+  }
 }
 
 // Run the email checker

@@ -1,0 +1,12 @@
+{
+  "currentPhase": "main-ultra-simple",
+  "startTime": "2025-08-21T05:43:45.625Z",
+  "phaseResults": {
+    "main-ultra-simple": {
+      "success": true,
+      "output": "\n🔍 Scanning: https://www.emilygoldyoga.com\n🕌 Checking for haram content...\n🔍 Analyzing business for haram content...\n🤖 Quick scan uncertain, using DeepSeek AI analysis...\n❌ DeepSeek analysis failed, using basic filtering: aborted\n❌ DeepSeek analysis failed, using basic analysis: aborted\n🔍 AI Verdict: YES - Has lead magnet indicators\n  ⏱️ Waiting 2 seconds before next domain...\n\n🔍 Scanning: https://wthncoaching.com\n🕌 Checking for haram content...\n🔍 Analyzing business for haram content...\n🤖 Quick scan uncertain, using DeepSeek AI analysis...\n🔍 AI Verdict: YES - Offers a newsletter opt-in for ongoing resources and support, and sells digital coaching memberships and courses.\n  ⏱️ Waiting 2 seconds before next domain...\n\n🔍 Scanning: https://www.copyblogger.com\n🕌 Checking for haram content...\n🔍 Analyzing business for haram content...\n🤖 Quick scan uncertain, using DeepSeek AI analysis...\n🔍 AI Verdict: YES - Actively sells digital courses (Copyblogger Academy) and offers email opt-in for free course content as lead magnet.\n  ⏱️ Waiting 2 seconds before next domain...\n\n🔍 Scanning: https://www.entrepreneur.com\n🕌 Checking for haram content...\n🔍 Analyzing business for haram content...\n🤖 Quick scan uncertain, using DeepSeek AI analysis...\n🔍 AI Verdict: NO. The website appears to be a media publication (Entrepreneur Magazine) focused on business news and articles, not a course creator or info product business selling digital products.\n  ⏱️ Waiting 2 seconds before next domain...\n\n🔍 Scanning: https://www.annelafolletteart.com\n🕌 Checking for haram content...\n🔍 Analyzing business for haram content...\n🤖 Quick scan uncertain, using DeepSeek AI analysis...\n❌ DeepSeek analysis failed, using basic analysis: aborted\n🔍 AI Verdict: YES - Has lead magnet indicators\n\n✅ Done. Saved 4 qualified leads to qualified-leads.txt\n⚠️ Skipped 1 leads to skipped-leads.txt\n❌ Blocked 0 haram leads to haram-blocked.txt\n"
+    }
+  },
+  "isRunning": true,
+  "lastUpdated": "2025-08-21T05:48:12.820Z"
+}

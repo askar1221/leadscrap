@@ -1,0 +1,244 @@
+{
+  "timestamp": "2025-08-23T19:12:31.050Z",
+  "totalAnalyzed": 15,
+  "qualified": 13,
+  "rejected": 2,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://thequeenofconfidence.com/template-freebie-signup/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "DISCOVER HOW TO GROW YOUR EMAIL LIST WITHOUT SPENDING A CENT ON ADS",
+        "description": "No description found",
+        "reason": "Has lead magnet: The website has multiple clear CTAs offering a \"FREE SUCCESS GUIDE\" and \"FREE GUIDE\" that promises to teach how to grow an email list without ads. The description details specific valuable content including a daily action plan, proven strategies, and done-for-you templates. The CTAs point to a specific signup form URL, indicating a lead magnet exchange for email addresses.",
+        "leadMagnetType": "Free guide (specifically a \"Success Guide\" with templates and action plans)",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free guide (specifically a \"Success Guide\" with templates and action plans)\nREASON: The website has multiple clear CTAs offering a \"FREE SUCCESS GUIDE\" and \"FREE GUIDE\" that promises to teach how to grow an email list without ads. The description details specific valuable content including a daily action plan, proven strategies, and done-for-you templates. The CTAs point to a specific signup form URL, indicating a lead magnet exchange for email addresses."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach with a clear niche (confidence coaching for women). Erika Cramer operates under a defined brand (\"The Queen of Confidence\") and has a multi-faceted online presence that includes coaching services, a podcast, and free resources. The website offers a specific, relevant lead magnet (a free \"Success Guide\" with templates and action plans), which is designed to capture email addresses from her target audience. This aligns perfectly with the criteria for a qualified lead.",
+      "niche": "Personal development (specifically confidence coaching for women)",
+      "timestamp": "2025-08-23T19:08:26.176Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://kathycaprino.com/signup/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach, course creator, trainer, and author",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Career Path Self-Assessment",
+        "description": "Feeling stuck and not sure what you want?\nDownload my new e-guide \"A Surefire Plan to Figuring Out Exactly What You Want\" and watch \"The Quickest Path to Your Happiest Career (and Life)\".",
+        "reason": "Has lead magnet: The website explicitly offers multiple free resources in exchange for signing up for the newsletter. The description mentions \"Download my new e-guide\" and \"watch\" a video, and the newsletter signup section promises \"several free gifts\" including a \"6-Day Amazing Career Email Challenge\" and \"Career Path Self-Assessment Survey.\" While no immediate opt-in form is visible on this page, the presence of these specific offers and CTAs indicates a lead magnet strategy to capture emails.",
+        "leadMagnetType": "e-guide (\"A Surefire Plan to Figuring Out Exactly What You Want\"), video (\"The Quickest Path to Your Happiest Career (and Life)\"), 6-Day Email Challenge, Career Path Self-Assessment Survey",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: e-guide (\"A Surefire Plan to Figuring Out Exactly What You Want\"), video (\"The Quickest Path to Your Happiest Career (and Life)\"), 6-Day Email Challenge, Career Path Self-Assessment Survey\nREASON: The website explicitly offers multiple free resources in exchange for signing up for the newsletter. The description mentions \"Download my new e-guide\" and \"watch\" a video, and the newsletter signup section promises \"several free gifts\" including a \"6-Day Amazing Career Email Challenge\" and \"Career Path Self-Assessment Survey.\" While no immediate opt-in form is visible on this page, the presence of these specific offers and CTAs indicates a lead magnet strategy to capture emails."
+      },
+      "qualificationReason": "Accepted: Kathy Caprino is a legitimate online coach and course creator who operates a clear business serving professional women. She offers multiple, relevant lead magnets (e-guide, video, email challenge, assessment) designed to capture email addresses from her target audience, which is a primary characteristic of a qualified lead for our purposes.",
+      "niche": "Career and leadership development for professional women",
+      "timestamp": "2025-08-23T19:08:34.365Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.coachmary.net/class-signup-form/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website content describes a paid workshop (\"CLASS SIGNUP\") with a direct cost of $45. There is no mention of a free offering (guide, checklist, ebook, etc.) in exchange for an email address. The call to action is to enroll by visiting a website or contacting via email/phone, which is a direct purchase, not an email opt-in for a lead magnet. No forms, CTAs, or hidden opt-ins for a free offering were found.",
+      "businessType": "Online coach and workshop facilitator",
+      "timestamp": "2025-08-23T19:08:07.996Z"
+    },
+    {
+      "url": "https://msfitnesschallenge.com/online-personal-training/",
+      "status": "QUALIFIED",
+      "businessType": "online coach / trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Free Online Personal Training",
+        "description": "The 8-Week MS Training Program is for everyone with MS, even if you have never set foot in a gym before. Our trainers work with people of all ages, fitness levels and stages of MS progression, whether coordination challenged or wheelchair bound. All that knowledge and expertise went into creating an online video training program specifically to benefit MSers’ personal needs, goals and abilities.",
+        "reason": "Has lead magnet: The website is explicitly offering a \"Free Online Personal Training\" program and an \"8-Week MS Training Program\" in exchange for the user taking action (signing up). The presence of multiple \"SIGN UP NOW\" CTA buttons linking to an external URL (https",
+        "leadMagnetType": "8-week online video training program / course",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: 8-week online video training program / course\nREASON: The website is explicitly offering a \"Free Online Personal Training\" program and an \"8-Week MS Training Program\" in exchange for the user taking action (signing up). The presence of multiple \"SIGN UP NOW\" CTA buttons linking to an external URL (https://obpfitness.com/8-week-challenge/) strongly indicates that the lead magnet (the free training program) is delivered after the user provides their information on that separate sign-up page. The detailed description of the program's benefits and features (new class each week, video access, Facebook group) confirms it is a valuable offering used to capture leads."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coaching business with a clear, valuable lead magnet. The business operates in the health and fitness niche, offering a structured 8-week online video training program specifically designed for people with Multiple Sclerosis. The free course (lead magnet) is designed to capture leads by providing significant value through personalized workouts, video content, and community access, which is a standard and effective customer acquisition strategy for online coaches and course creators.",
+      "niche": "health and fitness (specifically for people with Multiple Sclerosis)",
+      "timestamp": "2025-08-23T19:09:33.041Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://heatherrobertson.com/",
+      "status": "QUALIFIED",
+      "businessType": "Online Trainer / Course Creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "FREE WORKOUT VIDEOS",
+        "description": "CommentsThis field is for validation purposes and should be left unchanged.",
+        "reason": "Has lead magnet: The website prominently features an opt-in form and multiple CTAs offering valuable free content (specifically the \"12 Week Workout Plan\" and \"Nutrition Guide\") in exchange for email subscription. The description mentions \"FREE WORKOUT VIDEOS\" and \"Programs, workouts & meal plans\" as incentives, and the form fields (Name and Email) indicate an email capture strategy typical of lead magnets.",
+        "leadMagnetType": "Free workout programs, nutrition guide, recipes, and individual on-demand workouts",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free workout programs, nutrition guide, recipes, and individual on-demand workouts\nREASON: The website prominently features an opt-in form and multiple CTAs offering valuable free content (specifically the \"12 Week Workout Plan\" and \"Nutrition Guide\") in exchange for email subscription. The description mentions \"FREE WORKOUT VIDEOS\" and \"Programs, workouts & meal plans\" as incentives, and the form fields (Name and Email) indicate an email capture strategy typical of lead magnets."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online trainer and course creator in the Health & Fitness niche. Heather Robertson operates a structured online business providing fitness content and has a clear, valuable lead magnet consisting of free workout programs, nutrition guides, and recipes, which is designed to capture email leads from her audience.",
+      "niche": "Health & Fitness",
+      "timestamp": "2025-08-23T19:09:23.937Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://themuslimlifecoach.org/masterclass/",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "LIVE Masterclass: UNLOCK MIND & EMOTIONAL HEALTH, RELATIONSHIP & LIFE: BLUEPRINT TO LIFE COACH CAREER",
+        "description": "CREATE CONTENTMENT & INNER PEACE\n\nWhat it will take to create true inner Peace and reliance is the main foundations for happy and fulfilling life, learn how to truly do it.",
+        "reason": "Has lead magnet: The website is offering \"FREE 3 Weeks of LIVE Science of the Nafs Life Coach BLUEPRINT training\" and \"LIVE Access to 5 Days of Life Transformation Coaching training\" in exchange for an email address via the prominent \"YES SEND ME ACCESS\" CTA buttons. This is a classic lead magnet offering valuable training content to capture leads.",
+        "leadMagnetType": "A multi-day live masterclass / training course",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: A multi-day live masterclass / training course\nREASON: The website is offering \"FREE 3 Weeks of LIVE Science of the Nafs Life Coach BLUEPRINT training\" and \"LIVE Access to 5 Days of Life Transformation Coaching training\" in exchange for an email address via the prominent \"YES SEND ME ACCESS\" CTA buttons. This is a classic lead magnet offering valuable training content to capture leads."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online course creator with a clear lead magnet. The business, The Muslim Life Coach Institute, sells a high-ticket certification program, which is a common and viable online coaching business model. They employ a multi-day live masterclass as a lead magnet, a proven and effective strategy for building an email list and warming up prospects for a larger course sale. The operation is squarely focused on digital product delivery (a certification program) to a specific online audience.",
+      "niche": "Personal Development / Faith-Based Coaching (Muslim-specific)",
+      "timestamp": "2025-08-23T19:09:20.750Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.adwam.com/truth",
+      "status": "QUALIFIED",
+      "businessType": "Online coach / Course creator (likely)",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Beyond the Hype",
+        "description": "No description found",
+        "reason": "Has lead magnet: The website has an opt-in form and multiple CTAs with the text \"GET THE FULL SESSION FOR FREE,\" which is a classic lead magnet offering. The body text explicitly states they are offering a \"FREE webinar\" and \"full session\" in exchange for the user's contact information to gain access. The value proposition is clear",
+        "leadMagnetType": "Webinar (a full session recording)",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Webinar (a full session recording)\nREASON: The website has an opt-in form and multiple CTAs with the text \"GET THE FULL SESSION FOR FREE,\" which is a classic lead magnet offering. The body text explicitly states they are offering a \"FREE webinar\" and \"full session\" in exchange for the user's contact information to gain access. The value proposition is clear: an unfiltered discussion that provides clarity on Islamic coaching."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and course creator. The business provides education and training (a core course creator activity) on how to become an Islamic coach. It has a confirmed lead magnet in the form of a webinar recording, which is a common and effective tool for lead generation in this industry. The niche, while specific, aligns with the criteria of an online coaching business.",
+      "niche": "Islamic coaching / Personal development for Muslim professionals",
+      "timestamp": "2025-08-23T19:10:19.370Z",
+      "optInUrl": null
+    },
+    {
+      "url": "http://www.muslimacoaching.com/live-events/",
+      "status": "QUALIFIED",
+      "businessType": "Online Coach, Course Creator, and Author",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Live Events",
+        "description": "Listen. Learn. Become inspired.",
+        "reason": "Has lead magnet: The website prominently features multiple \"FREE Live Events\" as its primary offering. These events (e.g., \"Ramadan & Relationships,\" \"New Year, New You!\") serve as lead magnets by providing valuable educational content in exchange for engagement. While there's no immediate email opt-in form on this page, the CTA buttons like \"View Recording\" and the main \"Free Live Events\" button likely lead to pages where users must provide contact information to access the events or recordings. The recurring nature of these free events and their positioning as valuable content makes them function as lead generation tools.",
+        "leadMagnetType": "Free live events/webinars",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free live events/webinars\nREASON: The website prominently features multiple \"FREE Live Events\" as its primary offering. These events (e.g., \"Ramadan & Relationships,\" \"New Year, New You!\") serve as lead magnets by providing valuable educational content in exchange for engagement. While there's no immediate email opt-in form on this page, the CTA buttons like \"View Recording\" and the main \"Free Live Events\" button likely lead to pages where users must provide contact information to access the events or recordings. The recurring nature of these free events and their positioning as valuable content makes them function as lead generation tools."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and course creator (Muslima Coaching by Naielah Ackbarali) operating in a specific niche (Islamic relationships and personal development for Muslim women). The business model is based on providing digital services and content, which aligns with the profile of a qualified lead. Crucially, it employs a clear lead magnet strategy in the form of free live events and webinars, which is a standard and effective method for generating leads in the online coaching and course creation industry.",
+      "niche": "Islamic Relationships, Marriage, and Personal Development for Muslim Women",
+      "timestamp": "2025-08-23T19:10:37.172Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=8-tGyxUwVYk",
+      "status": "QUALIFIED",
+      "businessType": "Online Coach / Course Creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How To Make Money Online As A Coach (6 Simple Steps)",
+        "description": "Videos that you watch may be added to the TV's watch history and influence TV recommendations. To avoid this, cancel and sign in to YouTube on your computer.",
+        "reason": "Has lead magnet: The body text contains two direct links that function as lead magnets. The first, \"Watch the Resonance masterclass,\" offers a free, high-value piece of content (a masterclass) in exchange for an email address on the linked page. The second, \"Apply to work together,\" is an application form that would also require an email address and serves as a lead capture tool to qualify potential coaching clients. While there is no on-page form, these prominent CTAs in the video description are the primary method for capturing leads.",
+        "leadMagnetType": "A masterclass (\"Resonance masterclass\") and an application to work with the coach.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: A masterclass (\"Resonance masterclass\") and an application to work with the coach.\nREASON: The body text contains two direct links that function as lead magnets. The first, \"Watch the Resonance masterclass,\" offers a free, high-value piece of content (a masterclass) in exchange for an email address on the linked page. The second, \"Apply to work together,\" is an application form that would also require an email address and serves as a lead capture tool to qualify potential coaching clients. While there is no on-page form, these prominent CTAs in the video description are the primary method for capturing leads."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach/course creator whose primary business model is selling digital education (a masterclass) and high-ticket coaching services. He has a clear, defined niche in business/entrepreneurship for coaches. The website employs two distinct lead magnets",
+      "niche": "Business / Entrepreneurship (specifically for coaches)",
+      "timestamp": "2025-08-23T19:10:19.706Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "QUALIFIED",
+      "businessType": "Online Coach & Mentor",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How to Become a $20k/mo Coach (Copy This Formula)",
+        "description": "⏳ Only 1 September Coaching Spot Left. Apply Now Before It’s Gone.",
+        "reason": "Has lead magnet: The CTA button details show a direct link to a Drip form submission page with the text \"Free PDF",
+        "leadMagnetType": "PDF guide (\"21 Ways To Find Potential Clients\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"21 Ways To Find Potential Clients\")\nREASON: The CTA button details show a direct link to a Drip form submission page with the text \"Free PDF: 21 Ways To Find Potential Clients\" which is a classic lead magnet offering valuable content in exchange for email signups. Additionally, there's another CTA button \"SUBSCRIBE FOR FREE\" that also leads to a Drip form, suggesting multiple email capture opportunities."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and course creator who operates a defined business coaching niche. Greg Faxon offers a specific, valuable service (scaling to $20k/month) to a target audience of other coaches and consultants. The presence of a relevant, opt-in lead magnet (\"21 Ways To Find Potential Clients\") directly related to his core service of client acquisition confirms he is actively generating leads for his business.",
+      "niche": "Business Coaching (specifically for other coaches and consultants)",
+      "timestamp": "2025-08-23T19:11:41.738Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://luisazhou.com/blog/coaching-products/",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Coach Trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "5 Best Digital Life Coaching Products to Scale Your Business",
+        "description": "This website uses cookies. By continuing to browse the site, you are agreeing to our use of cookies",
+        "reason": "Has lead magnet: The website has multiple clear CTAs offering free PDFs in exchange for email addresses. The header prominently displays \"Free PDF",
+        "leadMagnetType": "PDF guide (\"The 3 worst online course mistakes (and how to fix them\") and PDF guide (\"Ultimate Guide for building a 6-Figure Coaching Business\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"The 3 worst online course mistakes (and how to fix them\") and PDF guide (\"Ultimate Guide for building a 6-Figure Coaching Business\")\nREASON: The website has multiple clear CTAs offering free PDFs in exchange for email addresses. The header prominently displays \"Free PDF: The 3 worst online course mistakes (and how to fix them)\" with a \"GET INSTANT ACCESS\" button, and within the body content there's another CTA for \"GET THE PDF NOW\" offering \"The Ultimate Guide for building a 6-Figure Coaching Business.\" These are classic lead magnets designed to capture emails by providing valuable content related to the audience's interests (coaching business growth and course creation)."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach/course creator (Luisa Zhou) serving a specific niche (coaches and course creators). The business model is centered around selling digital products and coaching services. Critically, the analysis confirms the presence of two distinct lead magnets (PDF guides addressing common pain points for the target audience), which qualifies it based on the required criteria.",
+      "niche": "Business (specifically for coaches and course creators)",
+      "timestamp": "2025-08-23T19:11:25.300Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://instructor-academy.onlinecoursehost.com/online-courses-lead-magnet/",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content explicitly identifies him as a \"Course Creator\" multiple times. The website is structured as an educational blog/guide (\"detailed guide aimed at online course creators\") providing specific, tactical training on lead generation for course businesses. He sells his own expertise through an academy and community, not through one-on-one coaching, mentoring, or consulting sessions. The meta description and headings all focus on teaching the process of \"creating online courses.\"",
+      "businessType": "Course Creator / Trainer",
+      "timestamp": "2025-08-23T19:10:54.106Z"
+    },
+    {
+      "url": "https://www.mindvalley.com/certs/life/masterclass",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Platform for Coaches and Trainers",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Discover how to become an influential life coach, so you can make a difference and work anytime, anywhere",
+        "description": "These cookies are necessary for the website to function and cannot be switched off in our systems. They are usually only set in response to actions made by you which amount to a request for services, such as setting your privacy preferences, logging in or filling in forms. You can set your browser to block or alert you about these cookies, but some parts of the site will not then work. These cookies do not store any personally identifiable information.",
+        "reason": "Has lead magnet: The website has a clear opt-in form requesting name and email in exchange for a spot in a \"free masterclass\" on becoming a life coach. The form includes specific date and time selection, and the CTA buttons (\"Register For Free\") are directly tied to this offering. The masterclass is described as a valuable training session that teaches specific skills, making it a classic lead magnet.",
+        "leadMagnetType": "Free masterclass (webinar)",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free masterclass (webinar)\nREASON: The website has a clear opt-in form requesting name and email in exchange for a spot in a \"free masterclass\" on becoming a life coach. The form includes specific date and time selection, and the CTA buttons (\"Register For Free\") are directly tied to this offering. The masterclass is described as a valuable training session that teaches specific skills, making it a classic lead magnet."
+      },
+      "qualificationReason": "Accepted: Mindvalley is a legitimate and well-established online course creator/platform. They are directly serving the coaching niche by offering a Life Coaching Certification program. The free masterclass (webinar) is a clear and relevant lead magnet designed to attract potential students for their paid program. This perfectly matches the criteria of a qualified lead for a business providing services to online coaches and course creators.",
+      "niche": "Personal Development, Life Coaching, and Professional Coaching",
+      "timestamp": "2025-08-23T19:12:31.009Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.innerlifeskills.com/free-life-coaching-course/",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Free Master Coach\nMasterclasses with Colleen-Joy MCC",
+        "description": "…wanted the freedom to coach anyone, anywhere. With training, mentoring and our unique multi-niche toolbox, Glenn now serves Fortune 500 global clients online from his dream home.",
+        "reason": "Has lead magnet: The website offers a series of free masterclasses on various coaching topics in exchange for personal information (name, country) through an application form. This qualifies as a lead magnet as they are providing valuable educational content (the masterclasses) in exchange for contact information that can be used for future marketing. The CTA button \"JOIN OUR FREE MASTERCLASSES\" and the application form with required fields indicate this is a lead generation strategy.",
+        "leadMagnetType": "Free live masterclass/webinar series",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free live masterclass/webinar series\nREASON: The website offers a series of free masterclasses on various coaching topics in exchange for personal information (name, country) through an application form. This qualifies as a lead magnet as they are providing valuable educational content (the masterclasses) in exchange for contact information that can be used for future marketing. The CTA button \"JOIN OUR FREE MASTERCLASSES\" and the application form with required fields indicate this is a lead generation strategy."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online course creator (training and certifying other coaches) that uses a free live masterclass/webinar series as a lead magnet to sell its primary coaching certification programs. This perfectly matches the profile of a qualified lead for a platform serving coaches and course creators.",
+      "niche": "Life Coaching (specifically training and certifying other coaches)",
+      "timestamp": "2025-08-23T19:12:30.273Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.facebook.com/groups/1134991694494673/posts/1388353425825164/",
+      "status": "QUALIFIED",
+      "businessType": "online coach",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Life Coaching & Motivation | **...SSH I finally designed the perfect copywriting template for honest Coaches to use FOR FREE to attract clients",
+        "description": "No description found",
+        "reason": "Has lead magnet: The website content explicitly states they are offering a \"perfect copywriting template for honest Coaches to use FOR FREE to attract clients\" and instructs users to \"Comment 'copy'\" to receive it. This is a classic lead magnet exchange where a user provides engagement (a comment) in return for a free resource.",
+        "leadMagnetType": "Copywriting template",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Copywriting template\nREASON: The website content explicitly states they are offering a \"perfect copywriting template for honest Coaches to use FOR FREE to attract clients\" and instructs users to \"Comment 'copy'\" to receive it. This is a classic lead magnet exchange where a user provides engagement (a comment) in return for a free resource."
+      },
+      "qualificationReason": "Accepted: This individual is a legitimate online coach serving the coaching industry. They have a confirmed lead magnet (a copywriting template) which is used to attract and build an audience, a common and effective practice for online course creators and coaches. The lead magnet is directly related to their niche of marketing for coaches, indicating a targeted audience-building strategy.",
+      "niche": "coaching industry / marketing",
+      "timestamp": "2025-08-23T19:12:21.417Z",
+      "optInUrl": null
+    }
+  ]
+}

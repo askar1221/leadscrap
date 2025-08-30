@@ -1,0 +1,41 @@
+{
+  "timestamp": "2025-08-23T15:02:56.581Z",
+  "totalAnalyzed": 2,
+  "qualified": 2,
+  "rejected": 0,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://wthncoaching.com",
+      "status": "QUALIFIED",
+      "businessType": "Online Coach and Course Creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "TRANSFORM AND THRIVE.",
+        "description": "SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.",
+        "reason": "Has lead magnet: The website explicitly states \"SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.\" This is a clear value proposition offered in exchange for an email address, which is the definition of a lead magnet. While the specific format (e.g., guide, checklist) isn't detailed, the promise of \"resources\" and \"support\" constitutes a valuable offering.",
+        "leadMagnetType": "Ongoing resources, support, and community access (likely a resource library, teaching sessions, and/or community forum)",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Ongoing resources, support, and community access (likely a resource library, teaching sessions, and/or community forum)\nREASON: The website explicitly states \"SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.\" This is a clear value proposition offered in exchange for an email address, which is the definition of a lead magnet. While the specific format (e.g., guide, checklist) isn't detailed, the promise of \"resources\" and \"support\" constitutes a valuable offering."
+      },
+      "qualificationReason": "Accepted: WTHN Coaching is a legitimate online coaching and course creation business operated by identifiable founders in the personal development niche. They offer self-paced courses and personalized coaching, which are core qualifying criteria. Crucially, they have a confirmed lead magnet, described as \"ongoing resources, support, and community access,\" which is a common and effective strategy for lead generation in this business model.",
+      "niche": "Personal Development / Life Coaching",
+      "timestamp": "2025-08-23T15:02:12.059Z"
+    },
+    {
+      "url": "https://www.copyblogger.com",
+      "status": "QUALIFIED",
+      "businessType": "Online course creator and content marketing educator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Copyblogger",
+        "description": "Type in your keyword and press enter to search Copyblogger.com:",
+        "reason": "Has lead magnet: The website prominently features an opt-in form that offers a free course explaining the \"Copy Creator method\" in exchange for an email address. This is a valuable educational resource designed to attract potential customers by providing immediate value.",
+        "leadMagnetType": "Free course (\"How our CEO made $33,000 with one post\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free course (\"How our CEO made $33,000 with one post\")\nREASON: The website prominently features an opt-in form that offers a free course explaining the \"Copy Creator method\" in exchange for an email address. This is a valuable educational resource designed to attract potential customers by providing immediate value."
+      },
+      "qualificationReason": "Accepted: Copyblogger is a well-established and legitimate online course creator and educator in the content marketing niche. They offer a clear lead magnet in the form of a free course (\"How our CEO made $33,000 with one post\"), which is designed to capture email addresses and nurture leads into their paid educational programs and training courses. This perfectly matches the criteria of a qualified lead for a business focused on serving online coaches and course creators.",
+      "niche": "Content marketing, copywriting, personal branding, and freelancing",
+      "timestamp": "2025-08-23T15:02:56.581Z"
+    }
+  ]
+}

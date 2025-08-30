@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funnel Radar - Lead Generation Automation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <i class="fas fa-radar"></i>
+                <h1>Funnel Radar</h1>
+                <span class="version">v1.0.0</span>
+            </div>
+            <div class="header-info">
+                <p>Lead Generation Automation for Copywriters</p>
+            </div>
+            <div class="status-indicator">
+                <div id="status-dot" class="status-dot idle"></div>
+                <span id="status-text">Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Phase Cards -->
+            <section class="phases-section">
+                <h2>Automation Phases</h2>
+                <div class="phase-cards">
+                    <!-- Phase 1 -->
+                    <div class="phase-card" id="phase1-card">
+                        <div class="phase-header">
+                            <div class="phase-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h3>Phase 1: Lead Finding</h3>
+                            <span class="phase-number">1</span>
+                        </div>
+                        <p>Search for potential clients and qualify businesses for email opt-ins</p>
+                        <div class="phase-actions">
+                            <button class="btn btn-primary" onclick="runPhase('phase1')" id="phase1-btn">
+                                <i class="fas fa-play"></i> Start Phase 1
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewPhaseDetails('phase1')">
+                                <i class="fas fa-info-circle"></i> Details
+                            </button>
+                        </div>
+                        <div class="phase-status" id="phase1-status">
+                            <span class="status-text">Ready to run</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 -->
+                    <div class="phase-card" id="phase2-card">
+                        <div class="phase-header">
+                            <div class="phase-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h3>Phase 2: Email Signup</h3>
+                            <span class="phase-number">2</span>
+                        </div>
+                        <p>Automatically sign up to email lists and handle captchas</p>
+                        <div class="phase-actions">
+                            <button class="btn btn-primary" onclick="runPhase('phase2')" id="phase2-btn">
+                                <i class="fas fa-play"></i> Start Phase 2
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewPhaseDetails('phase2')">
+                                <i class="fas fa-info-circle"></i> Details
+                            </button>
+                        </div>
+                        <div class="phase-status" id="phase2-status">
+                            <span class="status-text">Ready to run</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase 3 -->
+                    <div class="phase-card" id="phase3-card">
+                        <div class="phase-header">
+                            <div class="phase-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h3>Phase 3: Analysis</h3>
+                            <span class="phase-number">3</span>
+                        </div>
+                        <p>Analyze emails, detect founders, and generate outreach CSV</p>
+                        <div class="phase-actions">
+                            <button class="btn btn-primary" onclick="runPhase('phase3')" id="phase3-btn">
+                                <i class="fas fa-play"></i> Start Phase 3
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewPhaseDetails('phase3')">
+                                <i class="fas fa-info-circle"></i> Details
+                            </button>
+                        </div>
+                        <div class="phase-status" id="phase3-status">
+                            <span class="status-text">Ready to run</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <h2>Results & Files</h2>
+                <div class="results-grid">
+                    <!-- Lead Files -->
+                    <div class="result-card">
+                        <h3><i class="fas fa-users"></i> Lead Files</h3>
+                        <div class="file-list" id="lead-files">
+                            <p class="no-files">No lead files found</p>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Files -->
+                    <div class="result-card">
+                        <h3><i class="fas fa-chart-bar"></i> Analysis Files</h3>
+                        <div class="file-list" id="analysis-files">
+                            <p class="no-files">No analysis files found</p>
+                        </div>
+                    </div>
+
+                    <!-- Screenshots -->
+                    <div class="result-card">
+                        <h3><i class="fas fa-camera"></i> Screenshots</h3>
+                        <div class="file-list" id="screenshot-files">
+                            <p class="no-files">No screenshots found</p>
+                        </div>
+                    </div>
+
+                    <!-- CSV Files -->
+                    <div class="result-card">
+                        <h3><i class="fas fa-file-csv"></i> CSV Files (Instantly.ai Ready)</h3>
+                        <div class="file-list" id="csv-files">
+                            <p class="no-files">No CSV files found</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section" id="progress-section" style="display: none;">
+                <h2>Current Progress</h2>
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <h3 id="progress-title">Running Phase...</h3>
+                        <span id="progress-time">00:00</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">Initializing...</div>
+                </div>
+            </section>
+
+            <!-- Log Section -->
+            <section class="log-section">
+                <h2>Activity Log</h2>
+                <div class="log-container">
+                    <div class="log-header">
+                        <button class="btn btn-small" onclick="clearLog()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                        <button class="btn btn-small" onclick="exportLog()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    <div class="log-content" id="log-content">
+                        <div class="log-entry">
+                            <span class="log-time">12:00:00</span>
+                            <span class="log-message">Funnel Radar started successfully</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Quick Actions</h3>
+                <button class="btn btn-sidebar" onclick="refreshFiles()">
+                    <i class="fas fa-sync"></i> Refresh Files
+                </button>
+                <button class="btn btn-sidebar" onclick="openSettings()">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+                <button class="btn btn-sidebar" onclick="exportAllResults()">
+                    <i class="fas fa-download"></i> Export All
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>System Status</h3>
+                <div class="status-item">
+                    <span class="status-label">Current Phase:</span>
+                    <span class="status-value" id="current-phase">Idle</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Running:</span>
+                    <span class="status-value" id="running-status">No</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Last Update:</span>
+                    <span class="status-value" id="last-update">Never</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Next Steps</h3>
+                <div class="next-steps">
+                    <p>1. Run Phase 1 to find leads</p>
+                    <p>2. Run Phase 2 to sign up</p>
+                    <p>3. Run Phase 3 to analyze</p>
+                    <p>4. Export CSV to Instantly.ai</p>
+                    <p>5. Launch outreach campaigns!</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modals -->
+    <div id="phase-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Phase Details</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings & Configuration</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>API Keys</h3>
+                    <div class="setting-item">
+                        <label for="serp-api-key">SERP API Key:</label>
+                        <input type="password" id="serp-api-key" placeholder="Enter your SERP API key">
+                    </div>
+                    <div class="setting-item">
+                        <label for="deepseek-api-key">DeepSeek API Key:</label>
+                        <input type="password" id="deepseek-api-key" placeholder="Enter your DeepSeek API key">
+                    </div>
+                    <div class="setting-item">
+                        <label for="gmail-client-id">Gmail Client ID:</label>
+                        <input type="text" id="gmail-client-id" placeholder="Enter your Gmail Client ID">
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Test Mode</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="test-mode-enabled"> Enable Test Mode
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label for="test-sites-count">Test Sites Count:</label>
+                        <input type="number" id="test-sites-count" value="3" min="1" max="10">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

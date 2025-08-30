@@ -1,0 +1,26 @@
+URL,Domain,Status,Email Count,Welcome Sequence,Quality Score,Founder Name,Founder Confidence,Founder Source,Business Opportunity,Personalized Subject,Personalized Opening,Full Email Template,Screenshot Note,Sending Domain,Match Confidence,Match Reasoning,Evidence,Manual Verification Needed,Notes
+"https://wthncoaching.com","wthncoaching.com","good welcome sequence","8","Yes (Good)","N/A","Not found","N/A","N/A","LOW PRIORITY: Future collaboration opportunity","Your tribe-building sequence is impressive - quick question","Hey there, I signed up for your lead magnet and the email sequence is top-notch...","Hey there,
+
+Hey there, I signed up for your lead magnet and the email sequence is top-notch...
+
+I'm curious about your email marketing strategy. Would love to connect and share insights.
+
+I'd love to help you fix this. Would you be interested in a quick 15-minute call to discuss how we could improve your email deliverability?
+
+Best regards,
+[Your Name]
+
+P.S. I'm not trying to sell you anything on this call - just want to understand your current setup and see if there's a fit for working together.","N/A",,"Good quality welcome sequence detected - no immediate need"
+"https://www.copyblogger.com","copyblogger.com","no welcome sequence","2","No","N/A","Not found","N/A","N/A","HIGH PRIORITY: Welcome sequence creation service","Missing opportunity: You need a tribe-building sequence","Hey there, Your lead magnet is great content, but you're missing a huge opportunity to nurture your email list...","Hey there,
+
+Hey there, Your lead magnet is great content, but you're missing a huge opportunity to nurture your email list...
+
+You're collecting emails but not nurturing them. A proper tribe-building sequence could double your conversions.
+
+I'd love to help you fix this. Would you be interested in a quick 15-minute call to discuss how we could improve your email deliverability?
+
+Best regards,
+[Your Name]
+
+P.S. I'm not trying to sell you anything on this call - just want to understand your current setup and see if there's a fit for working together.","N/A",,"Emails received but no welcome sequence detected - major conversion opportunity"
+"https://www.annelafolletteart.com","annelafolletteart.com","error checking","0","No","N/A","Not found","N/A","N/A","","N/A","N/A","N/A","N/A",,"whitingsolutions.com","medium","AI analysis: Different business names and domains but aligned entrepreneurial focus","[object Object]","Required",""

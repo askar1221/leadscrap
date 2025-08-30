@@ -1,0 +1,87 @@
+{
+  "timestamp": "2025-08-23T16:52:30.430Z",
+  "totalAnalyzed": 6,
+  "qualified": 4,
+  "rejected": 2,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://thequeenofconfidence.com/template-freebie-signup/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and digital product creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "DISCOVER HOW TO GROW YOUR EMAIL LIST WITHOUT SPENDING A CENT ON ADS",
+        "description": "No description found",
+        "reason": "Has lead magnet: The website explicitly offers a \"FREE SUCCESS GUIDE\" in exchange for an email address. The text promises a valuable resource that includes a daily action plan, proven strategies, and done-for-you templates to help users grow their email list. The multiple calls-to-action (\"DOWNLOAD\" and \"SEND ME THE FREE GUIDE\") and the inclusion of an opt-in form confirm this is a lead magnet.",
+        "leadMagnetType": "A free step-by-step guide (also referred to as a \"Success Guide\" and a \"challenge\").",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: A free step-by-step guide (also referred to as a \"Success Guide\" and a \"challenge\").\nREASON: The website explicitly offers a \"FREE SUCCESS GUIDE\" in exchange for an email address. The text promises a valuable resource that includes a daily action plan, proven strategies, and done-for-you templates to help users grow their email list. The multiple calls-to-action (\"DOWNLOAD\" and \"SEND ME THE FREE GUIDE\") and the inclusion of an opt-in form confirm this is a lead magnet."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and digital product creator who operates a common lead generation model for this business type. Erika Cramer has a clear niche (confidence and business coaching for women), offers multiple digital products and services (coaching, a podcast), and utilizes a relevant, valuable lead magnet (a free step-by-step guide/challenge) to attract her target audience and grow her email list.",
+      "niche": "Business/Marketing and Personal Development (Confidence)",
+      "timestamp": "2025-08-23T16:51:35.618Z"
+    },
+    {
+      "url": "https://kathycaprino.com/signup/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and course creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Career Path Self-Assessment",
+        "description": "Feeling stuck and not sure what you want?\nDownload my new e-guide \"A Surefire Plan to Figuring Out Exactly What You Want\" and watch \"The Quickest Path to Your Happiest Career (and Life)\".",
+        "reason": "Has lead magnet: The website explicitly offers multiple valuable resources (an e-guide, video content, a 6-day email challenge, and a self-assessment survey) in exchange for signing up for the newsletter. The text states \"To show our appreciation for joining my 'Finding Brave' community, I’d love to send you several free gifts\" and includes a specific call-to-action section titled \"6 Days to a Happier Career!\" that lists the offerings for subscribers.",
+        "leadMagnetType": "e-guide (\"A Surefire Plan to Figuring Out Exactly What You Want\"), video (\"The Quickest Path to Your Happiest Career (and Life)\"), 6-Day Email Challenge, and Career Path Self-Assessment Survey",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: e-guide (\"A Surefire Plan to Figuring Out Exactly What You Want\"), video (\"The Quickest Path to Your Happiest Career (and Life)\"), 6-Day Email Challenge, and Career Path Self-Assessment Survey\nREASON: The website explicitly offers multiple valuable resources (an e-guide, video content, a 6-day email challenge, and a self-assessment survey) in exchange for signing up for the newsletter. The text states \"To show our appreciation for joining my 'Finding Brave' community, I’d love to send you several free gifts\" and includes a specific call-to-action section titled \"6 Days to a Happier Career!\" that lists the offerings for subscribers."
+      },
+      "qualificationReason": "Accepted: Kathy Caprino is a legitimate online coach and course creator in the career development niche. The business model clearly focuses on generating leads through multiple lead magnets (e-guide, video, email challenge, and assessment survey), which are designed to capture email addresses and nurture potential clients for her paid coaching services and training programs.",
+      "niche": "Career development and leadership, specifically for professional women",
+      "timestamp": "2025-08-23T16:51:38.190Z"
+    },
+    {
+      "url": "https://www.coachmary.net/class-signup-form/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website is promoting a paid workshop ($45 per person). While it offers value, it is not offered for free in exchange for an email address. The primary call-to-action is to enroll by visiting a website or making direct contact, not to opt-in to an email list. There is no mention of a free guide, ebook, checklist, or any other lead magnet to capture emails.",
+      "businessType": "Online coach and workshop facilitator",
+      "timestamp": "2025-08-23T16:51:19.866Z"
+    },
+    {
+      "url": "https://msfitnesschallenge.com/online-personal-training/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website describes a free 8-week online video training program and an exclusive Facebook group, but there is no opt-in form or any mention of requiring an email address to access these offerings. The program is presented as \"100% FREE\" with \"No credit card required,\" and access is granted by joining a public Facebook group link, not by submitting an email to a mailing list.",
+      "businessType": "Online coach and community facilitator",
+      "timestamp": "2025-08-23T16:52:22.428Z"
+    },
+    {
+      "url": "https://heatherrobertson.com/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and course creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "FREE WORKOUT VIDEOS",
+        "description": "LinkedInThis field is for validation purposes and should be left unchanged.",
+        "reason": "Has lead magnet: The website prominently offers \"FREE WORKOUT VIDEOS\" and \"free workout programs\" in exchange for email sign-up through their opt-in form. They specifically mention \"Programs, workouts & meal plans\" as valuable content available to those who join. The presence of an email collection form with fields for name and email, combined with the promise of ongoing free content and access to their global community, indicates they're using these fitness resources as lead magnets to build their email list.",
+        "leadMagnetType": "Free workout programs, nutrition guides, recipes, and individual on-demand workouts",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free workout programs, nutrition guides, recipes, and individual on-demand workouts\nREASON: The website prominently offers \"FREE WORKOUT VIDEOS\" and \"free workout programs\" in exchange for email sign-up through their opt-in form. They specifically mention \"Programs, workouts & meal plans\" as valuable content available to those who join. The presence of an email collection form with fields for name and email, combined with the promise of ongoing free content and access to their global community, indicates they're using these fitness resources as lead magnets to build their email list."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and course creator in the health and fitness niche. Heather Robertson operates a substantial business with a global community of over 80k members, which indicates a well-established audience. She clearly offers a lead magnet in the form of free workout programs, nutrition guides, and recipes, which are valuable content pieces designed to capture email addresses from her target audience.",
+      "niche": "Health and fitness",
+      "timestamp": "2025-08-23T16:52:26.330Z"
+    },
+    {
+      "url": "https://themuslimlifecoach.org/masterclass/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and course creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "LIVE Masterclass: UNLOCK MIND & EMOTIONAL HEALTH, RELATIONSHIP & LIFE: BLUEPRINT TO LIFE COACH CAREER",
+        "description": "CREATE CONTENTMENT & INNER PEACE\n\nWhat it will take to create true inner Peace and reliance is the main foundations for happy and fulfilling life, learn how to truly do it.",
+        "reason": "Has lead magnet: The website has an opt-in form and explicitly offers a free, time-sensitive, live training event (5 days of training, followed by 3 weeks of live training) in exchange for the user's information. This is a classic lead magnet designed to capture email addresses by providing high-value content.",
+        "leadMagnetType": "A multi-day live masterclass / training course (\"LIVE Masterclass\" and \"3 Weeks of LIVE Science of the Nafs Life Coach BLUEPRINT training\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: A multi-day live masterclass / training course (\"LIVE Masterclass\" and \"3 Weeks of LIVE Science of the Nafs Life Coach BLUEPRINT training\")\nREASON: The website has an opt-in form and explicitly offers a free, time-sensitive, live training event (5 days of training, followed by 3 weeks of live training) in exchange for the user's information. This is a classic lead magnet designed to capture email addresses by providing high-value content."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and course creator who offers a clear lead magnet. The business provides a multi-day live masterclass and a multi-week training program (\"3 Weeks of LIVE Science of the Nafs Life Coach BLUEPRINT training\"), which functions as a free, value-packed offering to attract and capture email addresses from their target audience. This fits the standard model of a lead magnet used to build an email list for future product promotion.",
+      "niche": "Personal development, mental/emotional health, relationships, and faith-based (Islamic) life coaching",
+      "timestamp": "2025-08-23T16:52:30.402Z"
+    }
+  ]
+}

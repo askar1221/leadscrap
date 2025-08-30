@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-08-23T15:08:47.281Z",
+  "totalAnalyzed": 3,
+  "qualified": 2,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://wthncoaching.com",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and course creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "TRANSFORM AND THRIVE.",
+        "description": "SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.",
+        "reason": "Has lead magnet: The website explicitly states \"SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.\" This is a clear value proposition offered in exchange for an email address. While it's not a single, specific downloadable asset (like a PDF guide), it promises ongoing valuable content and community access, which qualifies as a lead magnet.",
+        "leadMagnetType": "Ongoing resources, support, and community access",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Ongoing resources, support, and community access\nREASON: The website explicitly states \"SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.\" This is a clear value proposition offered in exchange for an email address. While it's not a single, specific downloadable asset (like a PDF guide), it promises ongoing valuable content and community access, which qualifies as a lead magnet."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coaching and course creation business (WTHN Coaching) with a clear niche in personal development and entrepreneurship. They offer both personalized coaching and self-paced courses, confirming their role as course creators. Crucially, they have a confirmed lead magnet, which is \"ongoing resources, support, and community access,\" a common and effective strategy for building an email list in this industry.",
+      "niche": "Personal development, life coaching, and entrepreneurship",
+      "timestamp": "2025-08-23T15:07:50.917Z"
+    },
+    {
+      "url": "https://www.copyblogger.com",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator and Online Coach",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Copyblogger",
+        "description": "Type in your keyword and press enter to search Copyblogger.com:",
+        "reason": "Has lead magnet: The website prominently features an opt-in form that explicitly offers a \"free course\" in exchange for an email address. The offering is described as valuable (\"a full explanation of the Copy Creator method\") and is presented as an incentive to subscribe.",
+        "leadMagnetType": "Free course (\"How our CEO made $33,000 with one post\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free course (\"How our CEO made $33,000 with one post\")\nREASON: The website prominently features an opt-in form that explicitly offers a \"free course\" in exchange for an email address. The offering is described as valuable (\"a full explanation of the Copy Creator method\") and is presented as an incentive to subscribe."
+      },
+      "qualificationReason": "Accepted: Copyblogger is a legitimate online coach and course creator, offering paid courses and coaching services in the content marketing and copywriting niche. They have a clear, valuable lead magnet (a free course) designed to capture email addresses from their target audience of writers, marketers, and entrepreneurs. This aligns perfectly with the criteria for a qualified lead.",
+      "niche": "Content Marketing, Copywriting, and Online Business",
+      "timestamp": "2025-08-23T15:08:33.053Z"
+    },
+    {
+      "url": "https://www.tinder.com",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content clearly identifies itself as \"the world's most popular dating app\" in the meta description. The website features success stories of couples who met through the platform, promotes its mobile app downloads, and describes matching functionality (\"Swipe Right™\"). There is no evidence of coaching services, course offerings, educational content, or instructional materials. The business model is centered around facilitating social connections rather than teaching or coaching.",
+      "businessType": "Dating app / social connection platform",
+      "timestamp": "2025-08-23T15:08:47.281Z"
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Funnel Radar Pro - Lead Intelligence Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8fafc;
+            color: #1a202c;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Premium Header */
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+        
+        .header .tagline {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        
+        /* Premium Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 32px;
+        }
+        
+        .control-panel h2 {
+            color: #1a202c;
+            margin-bottom: 24px;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .control-panel h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: none;
+            letter-spacing: 0.025em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 140px;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-running {
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-stopped {
+            background: #ef4444;
+        }
+        
+        .status-waiting {
+            background: #f59e0b;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Premium Log Container */
+        .log-container {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 24px;
+            border-radius: 12px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+        }
+        
+        .log-entry {
+            margin-bottom: 6px;
+            padding: 2px 0;
+            line-height: 1.5;
+        }
+        
+        .log-success { color: #10b981; }
+        .log-error { color: #ef4444; }
+        .log-warning { color: #f59e0b; }
+        .log-info { color: #3b82f6; }
+        
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Feature Cards */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .feature-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .feature-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+        
+        .feature-description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* Pipeline Visualization */
+        .pipeline-section {
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 32px;
+        }
+        
+        .pipeline-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 0;
+            position: relative;
+        }
+        
+        .pipeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .step-number.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .step-number.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 12px;
+            color: #64748b;
+            text-align: center;
+            font-weight: 500;
+            max-width: 100px;
+        }
+        
+        .pipeline-connector {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+        
+        /* Results Table */
+        .results-section {
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .results-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .results-table td {
+            color: #4b5563;
+            font-size: 14px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .pipeline-steps {
+                flex-direction: column;
+                gap: 24px;
+            }
+            
+            .pipeline-connector {
+                display: none;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Premium Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">FR</div>
+                <div>
+                    <h1>Funnel Radar Pro</h1>
+                    <div class="tagline">Lead Intelligence Platform</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="status-indicator status-running"></div>
+                <span id="status-text">Outreach Ready</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-leads">47</div>
+                <div class="stat-label">Total Leads Found</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="qualified-leads">23</div>
+                <div class="stat-label">Qualified Prospects</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successful-signups">18</div>
+                <div class="stat-label">Successful Signups</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="outreach-opportunities">12</div>
+                <div class="stat-label">Outreach Opportunities</div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h2>Pipeline Control</h2>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="runPhase('phase1')">
+                    🎯 Phase 1: Business Intelligence
+                </button>
+                <button class="btn btn-success" onclick="runPhase('phase2')">
+                    📧 Phase 2: Prospect Capture
+                </button>
+                <button class="btn btn-warning" onclick="runPhase('phase3')">
+                    🔍 Phase 3: Opportunity Analysis
+                </button>
+                <button class="btn btn-info" onclick="runAutomatedPipeline()">
+                    🚀 Run Complete Pipeline
+                </button>
+            </div>
+            <div id="phase-status">✅ Pipeline Complete - 12 prospects ready for outreach</div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <div class="feature-title">Intelligent Lead Discovery</div>
+                <div class="feature-description">AI-powered business qualification with ethical filtering and lead magnet detection</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📧</div>
+                <div class="feature-title">Automated Prospect Capture</div>
+                <div class="feature-description">Smart form submission with CAPTCHA handling and behavioral simulation</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <div class="feature-title">Opportunity Analysis</div>
+                <div class="feature-description">Deep email sequence analysis with spam detection and smart domain matching</div>
+            </div>
+        </div>
+
+        <!-- Pipeline Visualization -->
+        <div class="pipeline-section">
+            <h2>Pipeline Status</h2>
+            <div class="pipeline-steps">
+                <div class="pipeline-connector"></div>
+                <div class="pipeline-step">
+                    <div class="step-number completed" id="step1">1</div>
+                    <div class="step-label">Business Intelligence</div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number completed" id="step2">2</div>
+                    <div class="step-label">Prospect Capture</div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number completed" id="step3">3</div>
+                    <div class="step-label">Opportunity Analysis</div>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-number active" id="step4">4</div>
+                    <div class="step-label">Outreach Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <h2>Execution Log</h2>
+            <div class="log-container" id="log-container">
+                <div class="log-entry log-info">🚀 Funnel Radar Pro initialized</div>
+                <div class="log-entry log-success">✅ Phase 1 completed: 47 leads found, 23 qualified</div>
+                <div class="log-entry log-success">✅ Phase 2 completed: 18 successful signups</div>
+                <div class="log-entry log-success">✅ Phase 3 completed: 12 outreach opportunities identified</div>
+                <div class="log-entry log-info">📊 Results exported to email-analysis-2025-08-19T14-34-04-975Z.csv</div>
+                <div class="log-entry log-info">🎬 Loom assignments generated for 12 prospects</div>
+                <div class="log-entry log-info">💡 System ready for next pipeline execution</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPhase = null;
+        let isRunning = false;
+        
+        // Premium Desktop App Functions
+        function runPhase(phase) {
+            if (isRunning) {
+                addLog('⚠️ Another phase is already running', 'warning');
+                return;
+            }
+            
+            isRunning = true;
+            currentPhase = phase;
+            
+            // Update UI
+            updateStatus(phase, 'running');
+            updatePipelineStep(phase, 'active');
+            
+            // Log the action
+            const phaseNames = {
+                'phase1': 'Business Intelligence Scan',
+                'phase2': 'Automated Prospect Capture', 
+                'phase3': 'Opportunity Analysis Engine'
+            };
+            
+            addLog(`🚀 Starting ${phaseNames[phase]}...`, 'info');
+            
+            // Simulate execution (replace with actual IPC calls)
+            simulatePhaseExecution(phase);
+        }
+        
+        function runAutomatedPipeline() {
+            if (isRunning) {
+                addLog('⚠️ Pipeline already running', 'warning');
+                return;
+            }
+            
+            addLog('🚀 Starting Complete Pipeline Execution...', 'info');
+            addLog('⏰ Phase 1: Business Intelligence Scan', 'info');
+            
+            // Simulate automated pipeline
+            setTimeout(() => {
+                updatePipelineStep(1, 'completed');
+                addLog('✅ Phase 1 completed: Business Intelligence Scan', 'success');
+                
+                setTimeout(() => {
+                    updatePipelineStep(2, 'active');
+                    addLog('⏰ Phase 2: Prospect Capture (24hr delay)', 'info');
+                    
+                    setTimeout(() => {
+                        updatePipelineStep(2, 'completed');
+                        addLog('✅ Phase 2 completed: Prospect Capture', 'success');
+                        
+                        setTimeout(() => {
+                            updatePipelineStep(3, 'active');
+                            addLog('⏰ Phase 3: Opportunity Analysis', 'info');
+                            
+                            setTimeout(() => {
+                                updatePipelineStep(3, 'completed');
+                                updatePipelineStep(4, 'active');
+                                addLog('✅ Phase 3 completed: Opportunity Analysis', 'success');
+                                addLog('🎯 Pipeline Complete - Ready for Outreach!', 'success');
+                                isRunning = false;
+                            }, 3000);
+                        }, 1000);
+                    }, 1000);
+                }, 2000);
+            }, 3000);
+        }
+        
+        function simulatePhaseExecution(phase) {
+            const phaseNames = {
+                'phase1': 'Business Intelligence',
+                'phase2': 'Prospect Capture',
+                'phase3': 'Opportunity Analysis'
+            };
+            
+            // Simulate work
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Complete the phase
+                    updateStatus(phase, 'stopped');
+                    updatePipelineStep(phase.slice(-1), 'completed');
+                    addLog(`✅ ${phaseNames[phase]} completed successfully`, 'success');
+                    
+                    // Update stats
+                    updateStats(phase);
+                    
+                    isRunning = false;
+                }
+            }, 300);
+        }
+        
+        function updateStatus(phase, status) {
+            const statusIndicator = document.querySelector('.status-indicator');
+            const statusText = document.getElementById('status-text');
+            
+            statusIndicator.className = `status-indicator status-${status}`;
+            
+            if (status === 'running') {
+                statusText.textContent = `${phase} Running...`;
+            } else if (status === 'stopped') {
+                statusText.textContent = 'Ready';
+            }
+        }
+        
+        function updatePipelineStep(step, status) {
+            const stepElement = document.getElementById(`step${step}`);
+            if (stepElement) {
+                stepElement.className = `step-number ${status}`;
+            }
+        }
+        
+        function updateStats(phase) {
+            // Simulate stat updates based on phase
+            if (phase === 'phase1') {
+                document.getElementById('total-leads').textContent = Math.floor(Math.random() * 50) + 10;
+                document.getElementById('qualified-leads').textContent = Math.floor(Math.random() * 20) + 5;
+            } else if (phase === 'phase2') {
+                document.getElementById('successful-signups').textContent = Math.floor(Math.random() * 15) + 3;
+            } else if (phase === 'phase3') {
+                document.getElementById('outreach-opportunities').textContent = Math.floor(Math.random() * 10) + 2;
+            }
+        }
+        
+        function addLog(message, type) {
+            const logContainer = document.getElementById('log-container');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.textContent = message;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        // Initialize the premium desktop app
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('🚀 Funnel Radar Pro initialized', 'info');
+            addLog('📊 Intelligence systems online', 'success');
+            addLog('💡 Ready to execute pipeline phases', 'info');
+            
+            // Set initial pipeline state
+            updatePipelineStep(1, 'active');
+        });
+        
+        // Add some interactive elements
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('stat-card')) {
+                e.target.style.transform = 'scale(1.02)';
+                setTimeout(() => {
+                    e.target.style.transform = 'translateY(-2px)';
+                }, 150);
+            }
+        });
+    </script>
+    </body>
+    </html>

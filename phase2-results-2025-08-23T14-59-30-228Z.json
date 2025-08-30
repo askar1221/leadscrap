@@ -1,0 +1,43 @@
+{
+  "timestamp": "2025-08-23T14:59:30.228Z",
+  "totalAnalyzed": 2,
+  "qualified": 2,
+  "rejected": 0,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://wthncoaching.com",
+      "status": "QUALIFIED",
+      "businessType": "Heuristic Analysis",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "TRANSFORM AND THRIVE.",
+        "description": "SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.",
+        "reason": "Has opt-in form and lead magnet content (basic check)",
+        "leadMagnetType": "Detected via keywords",
+        "aiResponse": "No API key - using basic fallback",
+        "confidence": "LOW"
+      },
+      "qualificationReason": "High qualification score | Target niche confirmed | Valuable lead magnet",
+      "niche": "Detected via keywords",
+      "timestamp": "2025-08-23T14:59:26.240Z"
+    },
+    {
+      "url": "https://www.copyblogger.com",
+      "status": "QUALIFIED",
+      "businessType": "Heuristic Analysis",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Copyblogger",
+        "description": "Type in your keyword and press enter to search Copyblogger.com:",
+        "reason": "Has opt-in form and lead magnet content (basic check)",
+        "leadMagnetType": "Detected via keywords",
+        "aiResponse": "No API key - using basic fallback",
+        "confidence": "LOW"
+      },
+      "qualificationReason": "High qualification score | Target niche confirmed | Valuable lead magnet",
+      "niche": "Detected via keywords",
+      "timestamp": "2025-08-23T14:59:30.228Z"
+    }
+  ]
+}

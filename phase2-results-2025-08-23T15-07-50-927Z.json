@@ -1,0 +1,25 @@
+{
+  "timestamp": "2025-08-23T15:07:50.927Z",
+  "totalAnalyzed": 1,
+  "qualified": 1,
+  "rejected": 0,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://wthncoaching.com",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and course creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "TRANSFORM AND THRIVE.",
+        "description": "SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.",
+        "reason": "Has lead magnet: The website explicitly states \"SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.\" This is a clear value proposition offered in exchange for an email address. While it's not a single, specific downloadable asset (like a PDF guide), it promises ongoing valuable content and community access, which qualifies as a lead magnet.",
+        "leadMagnetType": "Ongoing resources, support, and community access",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Ongoing resources, support, and community access\nREASON: The website explicitly states \"SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.\" This is a clear value proposition offered in exchange for an email address. While it's not a single, specific downloadable asset (like a PDF guide), it promises ongoing valuable content and community access, which qualifies as a lead magnet."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coaching and course creation business (WTHN Coaching) with a clear niche in personal development and entrepreneurship. They offer both personalized coaching and self-paced courses, confirming their role as course creators. Crucially, they have a confirmed lead magnet, which is \"ongoing resources, support, and community access,\" a common and effective strategy for building an email list in this industry.",
+      "niche": "Personal development, life coaching, and entrepreneurship",
+      "timestamp": "2025-08-23T15:07:50.917Z"
+    }
+  ]
+}

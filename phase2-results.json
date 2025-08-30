@@ -1,0 +1,21 @@
+{
+  "successful": [
+    {
+      "url": "https://wthncoaching.com",
+      "reason": "Form submitted successfully",
+      "redirectUrl": "https://www.wthncoaching.com/"
+    }
+  ],
+  "failed": [
+    {
+      "url": "https://www.copyblogger.com",
+      "reason": "Error: Target.createTarget timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed."
+    },
+    {
+      "url": "https://www.annelafolletteart.com",
+      "reason": "Error: Target.createTarget timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed."
+    }
+  ],
+  "skipped": [],
+  "haramBlocked": []
+}

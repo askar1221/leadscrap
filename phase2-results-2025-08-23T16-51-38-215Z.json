@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-08-23T16:51:38.215Z",
+  "totalAnalyzed": 3,
+  "qualified": 2,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://thequeenofconfidence.com/template-freebie-signup/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and digital product creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "DISCOVER HOW TO GROW YOUR EMAIL LIST WITHOUT SPENDING A CENT ON ADS",
+        "description": "No description found",
+        "reason": "Has lead magnet: The website explicitly offers a \"FREE SUCCESS GUIDE\" in exchange for an email address. The text promises a valuable resource that includes a daily action plan, proven strategies, and done-for-you templates to help users grow their email list. The multiple calls-to-action (\"DOWNLOAD\" and \"SEND ME THE FREE GUIDE\") and the inclusion of an opt-in form confirm this is a lead magnet.",
+        "leadMagnetType": "A free step-by-step guide (also referred to as a \"Success Guide\" and a \"challenge\").",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: A free step-by-step guide (also referred to as a \"Success Guide\" and a \"challenge\").\nREASON: The website explicitly offers a \"FREE SUCCESS GUIDE\" in exchange for an email address. The text promises a valuable resource that includes a daily action plan, proven strategies, and done-for-you templates to help users grow their email list. The multiple calls-to-action (\"DOWNLOAD\" and \"SEND ME THE FREE GUIDE\") and the inclusion of an opt-in form confirm this is a lead magnet."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach and digital product creator who operates a common lead generation model for this business type. Erika Cramer has a clear niche (confidence and business coaching for women), offers multiple digital products and services (coaching, a podcast), and utilizes a relevant, valuable lead magnet (a free step-by-step guide/challenge) to attract her target audience and grow her email list.",
+      "niche": "Business/Marketing and Personal Development (Confidence)",
+      "timestamp": "2025-08-23T16:51:35.618Z"
+    },
+    {
+      "url": "https://kathycaprino.com/signup/",
+      "status": "QUALIFIED",
+      "businessType": "Online coach and course creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Career Path Self-Assessment",
+        "description": "Feeling stuck and not sure what you want?\nDownload my new e-guide \"A Surefire Plan to Figuring Out Exactly What You Want\" and watch \"The Quickest Path to Your Happiest Career (and Life)\".",
+        "reason": "Has lead magnet: The website explicitly offers multiple valuable resources (an e-guide, video content, a 6-day email challenge, and a self-assessment survey) in exchange for signing up for the newsletter. The text states \"To show our appreciation for joining my 'Finding Brave' community, I’d love to send you several free gifts\" and includes a specific call-to-action section titled \"6 Days to a Happier Career!\" that lists the offerings for subscribers.",
+        "leadMagnetType": "e-guide (\"A Surefire Plan to Figuring Out Exactly What You Want\"), video (\"The Quickest Path to Your Happiest Career (and Life)\"), 6-Day Email Challenge, and Career Path Self-Assessment Survey",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: e-guide (\"A Surefire Plan to Figuring Out Exactly What You Want\"), video (\"The Quickest Path to Your Happiest Career (and Life)\"), 6-Day Email Challenge, and Career Path Self-Assessment Survey\nREASON: The website explicitly offers multiple valuable resources (an e-guide, video content, a 6-day email challenge, and a self-assessment survey) in exchange for signing up for the newsletter. The text states \"To show our appreciation for joining my 'Finding Brave' community, I’d love to send you several free gifts\" and includes a specific call-to-action section titled \"6 Days to a Happier Career!\" that lists the offerings for subscribers."
+      },
+      "qualificationReason": "Accepted: Kathy Caprino is a legitimate online coach and course creator in the career development niche. The business model clearly focuses on generating leads through multiple lead magnets (e-guide, video, email challenge, and assessment survey), which are designed to capture email addresses and nurture potential clients for her paid coaching services and training programs.",
+      "niche": "Career development and leadership, specifically for professional women",
+      "timestamp": "2025-08-23T16:51:38.190Z"
+    },
+    {
+      "url": "https://www.coachmary.net/class-signup-form/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website is promoting a paid workshop ($45 per person). While it offers value, it is not offered for free in exchange for an email address. The primary call-to-action is to enroll by visiting a website or making direct contact, not to opt-in to an email list. There is no mention of a free guide, ebook, checklist, or any other lead magnet to capture emails.",
+      "businessType": "Online coach and workshop facilitator",
+      "timestamp": "2025-08-23T16:51:19.866Z"
+    }
+  ]
+}

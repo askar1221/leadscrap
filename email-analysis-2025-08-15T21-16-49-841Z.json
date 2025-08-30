@@ -1,0 +1,29 @@
+{
+  "successful": [],
+  "spamDetected": [],
+  "bounced": [],
+  "noResponse": [
+    {
+      "domain": "copyblogger.com",
+      "url": "https://copyblogger.com",
+      "reason": "No emails received after signup"
+    },
+    {
+      "domain": "neilpatel.com",
+      "url": "https://neilpatel.com",
+      "reason": "No emails received after signup"
+    },
+    {
+      "domain": "garyvaynerchuk.com",
+      "url": "https://garyvaynerchuk.com",
+      "reason": "No emails received after signup"
+    },
+    {
+      "domain": "ramit.com",
+      "url": "https://ramit.com",
+      "reason": "No emails received after signup"
+    }
+  ],
+  "welcomeSequences": [],
+  "needsManualReview": []
+}

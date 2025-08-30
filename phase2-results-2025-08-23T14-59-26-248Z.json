@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-08-23T14:59:26.248Z",
+  "totalAnalyzed": 1,
+  "qualified": 1,
+  "rejected": 0,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://wthncoaching.com",
+      "status": "QUALIFIED",
+      "businessType": "Heuristic Analysis",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "TRANSFORM AND THRIVE.",
+        "description": "SIGN UP WITH YOUR EMAIL ADDRESS TO RECEIVE ONGOING RESOURCES, SUPPORT, AND COMMUNITY.",
+        "reason": "Has opt-in form and lead magnet content (basic check)",
+        "leadMagnetType": "Detected via keywords",
+        "aiResponse": "No API key - using basic fallback",
+        "confidence": "LOW"
+      },
+      "qualificationReason": "High qualification score | Target niche confirmed | Valuable lead magnet",
+      "niche": "Detected via keywords",
+      "timestamp": "2025-08-23T14:59:26.240Z"
+    }
+  ]
+}

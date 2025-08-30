@@ -1,0 +1,50 @@
+{
+  "timestamp": "2025-08-23T19:06:03.005Z",
+  "totalAnalyzed": 3,
+  "qualified": 2,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "QUALIFIED",
+      "businessType": "Online Coach / Mentor / Course Creator",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How to Become a $20k/mo Coach (Copy This Formula)",
+        "description": "⏳ Only 1 September Coaching Spot Left. Apply Now Before It’s Gone.",
+        "reason": "Has lead magnet: The website has a clear CTA button offering a free PDF guide in exchange for email submission through a Drip form. While there's no visible form on this page, the button links directly to a form submission URL (https",
+        "leadMagnetType": "PDF guide (\"Free PDF",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"Free PDF: 21 Ways To Find Potential Clients\")\nREASON: The website has a clear CTA button offering a free PDF guide in exchange for email submission through a Drip form. While there's no visible form on this page, the button links directly to a form submission URL (https://www.getdrip.com/forms/62056484/submissions/new), indicating this is a lead magnet designed to capture email addresses."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online business coach who creates and sells digital products/services (a framework and mentorship for scaling businesses). He has a clear, defined niche (coaching other coaches and consultants) and a confirmed lead magnet (a free PDF guide) to capture email addresses, which meets all the criteria for a qualified lead.",
+      "niche": "Business Coaching (specifically for other coaches and consultants)",
+      "timestamp": "2025-08-23T19:06:02.973Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://luisazhou.com/blog/coaching-products/",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Coach Trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "5 Best Digital Life Coaching Products to Scale Your Business",
+        "description": "Free PDF: The 3 worst online course mistakes (and how to fix them)",
+        "reason": "Has lead magnet: The website prominently displays a free PDF offer in the description and has multiple CTA buttons with text like \"GET THE PDF NOW\" and \"GET INSTANT ACCESS.\" The body text also contains a clear opt-in section with the heading \"Free PDF",
+        "leadMagnetType": "PDF guide (\"The 3 worst online course mistakes (and how to fix them)\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"The 3 worst online course mistakes (and how to fix them)\")\nREASON: The website prominently displays a free PDF offer in the description and has multiple CTA buttons with text like \"GET THE PDF NOW\" and \"GET INSTANT ACCESS.\" The body text also contains a clear opt-in section with the heading \"Free PDF: The 3 worst online course mistakes (and how to fix them)\" and a CTA button, indicating they're offering valuable content in exchange for email addresses."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach/course creator. Luisa Zhou operates a business that teaches coaches how to scale by creating digital products, which directly aligns with the target niche. The business has a clear, relevant lead magnet (a PDF guide about online course mistakes) designed to attract its intended audience of coaches seeking to build passive income.",
+      "niche": "Business (specifically for coaches and course creators)",
+      "timestamp": "2025-08-23T19:05:59.692Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.innerlifeskills.com/free-life-coaching-course/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website explicitly states \"NEW ‘NO SIGN-UP’ FREE COURSES\" and all CTAs lead directly to course content without requiring email submission. The content emphasizes immediate access without registration, and no opt-in forms or hidden lead capture mechanisms were found.",
+      "businessType": "Course Creator / Trainer",
+      "timestamp": "2025-08-23T19:05:56.302Z"
+    }
+  ]
+}

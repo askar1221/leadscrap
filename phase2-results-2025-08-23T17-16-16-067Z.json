@@ -1,0 +1,69 @@
+{
+  "timestamp": "2025-08-23T17:16:16.067Z",
+  "totalAnalyzed": 6,
+  "qualified": 2,
+  "rejected": 4,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.coachmary.net/class-signup-form/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The page is a direct sales page for a paid workshop ($45). It provides an email address and phone number for enrollment, but there is no form or offer of free, valuable content (like a guide, ebook, or checklist) in exchange for an email address. The call to action is to purchase access to the event, not to opt-in for a lead magnet.",
+      "businessType": "Online Coach / Trainer",
+      "timestamp": "2025-08-23T17:15:08.761Z"
+    },
+    {
+      "url": "https://msfitnesschallenge.com/online-personal-training/",
+      "status": "QUALIFIED",
+      "businessType": "online coach / trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Free Online Personal Training",
+        "description": "The 8-Week MS Training Program is for everyone with MS, even if you have never set foot in a gym before. Our trainers work with people of all ages, fitness levels and stages of MS progression, whether coordination challenged or wheelchair bound. All that knowledge and expertise went into creating an online video training program specifically to benefit MSers’ personal needs, goals and abilities.",
+        "reason": "Has lead magnet: The website is explicitly offering a structured, multi-week program (\"The 8-Week MS Training Program\") with video content, a private Facebook group for support, and new weekly classes. This is a high-value offering designed to capture leads. While there is no visible opt-in form on this specific page, the presence of prominent CTA buttons (e.g., likely \"Enroll\" or \"Join\") strongly indicates that clicking them would lead to a page or popup with an email capture form to gain access to the free program. The text \"No credit card required\" and \"100% FREE\" confirms it is offered in exchange for contact information, not payment.",
+        "leadMagnetType": "An 8-week online video training program/course.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: An 8-week online video training program/course.\nREASON: The website is explicitly offering a structured, multi-week program (\"The 8-Week MS Training Program\") with video content, a private Facebook group for support, and new weekly classes. This is a high-value offering designed to capture leads. While there is no visible opt-in form on this specific page, the presence of prominent CTA buttons (e.g., likely \"Enroll\" or \"Join\") strongly indicates that clicking them would lead to a page or popup with an email capture form to gain access to the free program. The text \"No credit card required\" and \"100% FREE\" confirms it is offered in exchange for contact information, not payment."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coaching business with a clear, valuable lead magnet. The business operates in the health and fitness niche, offering a structured 8-week online video training program specifically designed for people with Multiple Sclerosis. The free course (personalized workouts, video training, community access) serves as a classic and effective lead magnet to attract and nurture an email list, with a clear path to monetizing through paid coaching services or more advanced programs.",
+      "niche": "health and fitness (specifically for people with Multiple Sclerosis)",
+      "timestamp": "2025-08-23T17:15:26.418Z"
+    },
+    {
+      "url": "http://www.muslimacoaching.com/live-events/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website content provided is exclusively for a list of past and upcoming free live events. While these events are valuable, they are not offered in exchange for an email address on this page. The \"View Recording\" CTAs for past events do not lead to an opt-in form on this page, and there is no mention of a downloadable resource, guide, or course that requires an email to access. The events themselves are promoted as \"FREE\" with no immediate gating mechanism described.",
+      "businessType": "Online Coach, Course Creator, and Author",
+      "timestamp": "2025-08-23T17:15:15.982Z"
+    },
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach/",
+      "status": "REJECTED",
+      "rejectionReason": "No valuable lead magnet: No lead magnet: The website content provided does not show any opt-in form or direct offer of a free resource (guide, checklist, course, webinar, etc.) in exchange for an email. The primary CTA buttons are for \"Apply Now\" to a paid coaching spot, which is a direct sales offer, not a lead generation tool. While the article is valuable content itself, it is not being explicitly offered as a downloadable lead magnet. The absence of a form and the presence of a direct sales CTA indicate the page is designed for application/conversion, not email capture.",
+      "businessType": "Online Coach & Mentor",
+      "timestamp": "2025-08-23T17:16:08.597Z"
+    },
+    {
+      "url": "https://luisazhou.com/blog/coaching-products/",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Coach Trainer",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "5 Best Digital Life Coaching Products to Scale Your Business",
+        "description": "This website uses cookies. By continuing to browse the site, you are agreeing to our use of cookies",
+        "reason": "Has lead magnet: The website has an explicit opt-in form in the header with a clear value proposition (\"Free PDF",
+        "leadMagnetType": "Free PDF guide (\"The 3 worst online course mistakes (and how to fix them)\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free PDF guide (\"The 3 worst online course mistakes (and how to fix them)\")\nREASON: The website has an explicit opt-in form in the header with a clear value proposition (\"Free PDF: The 3 worst online course mistakes (and how to fix them)\") and a strong CTA button (\"GET INSTANT ACCESS\"). Additionally, within the body text, there's another lead magnet mentioned (\"Get the Ultimate Guide for building a 6-Figure Coaching Business\") with another CTA button (\"GET THE PDF NOW\"), confirming the site uses lead magnets to capture emails."
+      },
+      "qualificationReason": "Accepted: This is a legitimate online coach/course creator. Luisa Zhou operates a business that teaches coaches how to scale by creating digital products, which directly aligns with the target niche. The business has a clear lead magnet, a free PDF guide addressing common course mistakes, which is a standard and effective tool for lead generation in this industry.",
+      "niche": "Business (specifically for coaches and course creators)",
+      "timestamp": "2025-08-23T17:16:16.038Z"
+    },
+    {
+      "url": "https://instructor-academy.onlinecoursehost.com/online-courses-lead-magnet/",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content is explicitly a \"detailed guide aimed at online course creators.\" The author identifies himself as a \"Course Creator,\" and the entire website structure (Academy, Newsletter, Community, Create Your Course) is built around teaching the process of course creation. He is not offering personalized coaching or consulting services on this page but is instead providing educational content (blog post/guide) to attract an audience to his academy.",
+      "businessType": "Course Creator / Trainer",
+      "timestamp": "2025-08-23T17:15:44.498Z"
+    }
+  ]
+}

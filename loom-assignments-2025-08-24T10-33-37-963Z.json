@@ -1,0 +1,35 @@
+{
+  "noWelcomeSequence": [],
+  "weakWelcomeSequence": [],
+  "spamIssues": [],
+  "noLoomNeeded": [
+    {
+      "domain": "successful",
+      "reason": "Good welcome sequence or no outreach needed"
+    },
+    {
+      "domain": "spamDetected",
+      "reason": "Good welcome sequence or no outreach needed"
+    },
+    {
+      "domain": "bounced",
+      "reason": "Good welcome sequence or no outreach needed"
+    },
+    {
+      "domain": "noResponse",
+      "reason": "Good welcome sequence or no outreach needed"
+    },
+    {
+      "domain": "welcomeSequences",
+      "reason": "Good welcome sequence or no outreach needed"
+    },
+    {
+      "domain": "needsManualReview",
+      "reason": "Good welcome sequence or no outreach needed"
+    },
+    {
+      "domain": "smartMatches",
+      "reason": "Good welcome sequence or no outreach needed"
+    }
+  ]
+}
