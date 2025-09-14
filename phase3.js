@@ -2457,7 +2457,7 @@ function getStatusBreakdown() {
 }
 
 // Generate personalized outreach content
-function generatePersonalizedOutreach(domain, status, founderName, leadMagnetName) {
+function generatePersonalizedOutreach(domain, status, founderName, leadMagnetName, xVariable) {
   const template = PERSONALIZATION_TEMPLATES[status];
   if (!template) return null;
   
@@ -2478,7 +2478,9 @@ function generatePersonalizedOutreach(domain, status, founderName, leadMagnetNam
       .replace('{specificBenefit}', getRandomBenefit(leadMagnet)),
     pitch: template.pitch,
     service: template.service,
-    fullEmail: generateFullEmail(template, founderName, leadMagnet, provenTemplate),
+    fullEmail: generateFullEmail(template, founderName, leadMagnet,
+        xVariable, // X
+         provenTemplate),
     screenshotNote: status === EMAIL_STATUS.IN_SPAM ? 
       "📸 NOTE: Send screenshot of their email in spam after this opening to increase response rates!" : ""
   };
@@ -2507,7 +2509,9 @@ function getRandomBenefit(leadMagnet) {
 }
 
 // Generate complete email template
-function generateFullEmail(template, founderName, leadMagnet, provenTemplate) {
+function generateFullEmail(template, founderName, leadMagnet,
+        xVariable, // X
+         provenTemplate) {
   const founder = founderName !== 'Not found' ? founderName : 'there';
   const leadMagnetText = leadMagnet || 'lead magnet';
   
@@ -3101,7 +3105,11 @@ async function generateScreenshotCSV() {
       
       // Generate outreach content
       const outreach = generatePersonalizedOutreach(domain, status, founder, leadMagnet);
-      
+      // Generate X variable using AI
+      const xVariable = await generateXVariable(domain, leadMagnet,
+        xVariable, // X
+         founder);
+            
       csvRows.push([
         domain,
         founder,
@@ -3111,6 +3119,8 @@ async function generateScreenshotCSV() {
         outreach?.opening || `Hey ${founder}, I just signed up for your ${leadMagnet} and noticed something important...`,
         outreach?.fullEmail || 'Full outreach email content here',
         leadMagnet,
+        xVariable, // X
+        
         status
       ]);
     }
@@ -3171,3 +3181,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 }
 
 export { checkSignupEmails, analyzeEmailContent, generateEmailReport };
+

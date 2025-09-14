@@ -14,6 +14,19 @@ import { LoomAssigner } from "./loom-assigner.js";
 
 dotenv.config();
 
+// Validate required environment variables
+const requiredEnvVars = ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REDIRECT_URI', 'DEEPSEEK_API_KEY'];
+const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
+
+if (missingVars.length > 0) {
+  console.error('❌ Missing required environment variables:');
+  missingVars.forEach(varName => console.error(`   • ${varName}`));
+  console.error('\nPlease check your .env file and ensure all required variables are set.');
+  process.exit(1);
+}
+
+console.log('✅ Environment variables validated successfully');
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -975,6 +988,285 @@ function assessWelcomeSequenceQualityLocal(body) {
   };
 }
 
+// NEW: Batch analyze multiple emails together for efficiency
+async function batchAnalyzeWelcomeSequences(emails, oauth2Client) {
+  if (emails.length === 0) return [];
+  
+  console.log(`🚀 Batch analyzing ${emails.length} emails together for efficiency...`);
+  
+  try {
+    // Get full email content for all emails in batch
+    const emailContents = [];
+    for (const email of emails) {
+      try {
+        const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+        const emailData = await gmail.users.messages.get({
+          userId: 'me',
+          id: email.id,
+          format: 'full'
+        });
+        
+        const body = extractEmailBody(emailData.data.payload);
+        const subject = emailData.data.payload.headers.find(h => h.name === 'Subject')?.value || '';
+        const from = emailData.data.payload.headers.find(h => h.name === 'From')?.value || '';
+        
+        emailContents.push({
+          id: email.id,
+          subject,
+          from,
+          body,
+          originalEmail: email
+        });
+      } catch (error) {
+        console.log(`⚠️ Error getting email ${email.id}: ${error.message}`);
+      }
+    }
+    
+    if (emailContents.length === 0) {
+      console.log('❌ No email content retrieved for batch analysis');
+      return [];
+    }
+    
+    // Create batch prompt for DeepSeek
+    const batchPrompt = `Analyze these ${emailContents.length} emails from the same domain for welcome sequence quality and business intelligence.
+
+IMPORTANT: A "welcome sequence email" is ONLY an email that is part of a nurturing series for NEW subscribers. It should:
+- Be sent automatically after signup
+- Be part of a planned sequence (not just good ongoing content)
+- Focus on onboarding and building initial relationship
+- NOT be a regular newsletter, content update, or promotional email
+
+For each email, provide:
+1. Quality score (1-10)
+2. Is it a welcome sequence email? (yes/no) - ONLY if it's clearly part of a new subscriber nurturing sequence
+3. Email type (confirmation/double_opt_in/welcome_sequence/newsletter/ongoing_content/promotional)
+4. Brief reason for score
+5. Business opportunity (collaboration/improvement/high_conversion/none)
+
+Focus on:
+- Personal voice and genuine value
+- Relationship building and strategic intent
+- Conversion potential and sequence flow
+- Whether this is ACTUALLY part of a nurturing email series for new subscribers
+
+Email 1:
+Subject: ${emailContents[0].subject}
+From: ${emailContents[0].from}
+Content: ${emailContents[0].body.substring(0, 800)}...
+
+${emailContents.length > 1 ? `Email 2:
+Subject: ${emailContents[1].subject}
+From: ${emailContents[1].from}
+Content: ${emailContents[1].body.substring(0, 800)}...` : ''}
+
+${emailContents.length > 2 ? `Email 3:
+Subject: ${emailContents[2].subject}
+From: ${emailContents[2].from}
+Content: ${emailContents[2].body.substring(0, 800)}...` : ''}
+
+${emailContents.length > 3 ? `Email 4:
+Subject: ${emailContents[3].subject}
+From: ${emailContents[3].from}
+Content: ${emailContents[3].body.substring(0, 800)}...` : ''}
+
+${emailContents.length > 4 ? `Email 5:
+Subject: ${emailContents[4].subject}
+From: ${emailContents[4].from}
+Content: ${emailContents[4].body.substring(0, 800)}...` : ''}
+
+Format as JSON array:
+[
+  {
+    "emailIndex": 1,
+    "qualityScore": 8,
+    "isWelcomeSequence": true,
+    "emailType": "welcome_sequence",
+    "reason": "Personal tone, valuable content, clear next steps",
+    "businessOpportunity": "improvement"
+  }
+]`;
+
+    const response = await axios.post('https://api.deepseek.com/v1/chat/completions', {
+      model: 'deepseek-chat',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are an expert email strategist. Analyze multiple emails for welcome sequence quality and business intelligence. Focus on sequence flow and conversion potential.'
+        },
+        {
+          role: 'user',
+          content: batchPrompt
+        }
+      ],
+      max_tokens: 1200,
+      temperature: 0.1
+    }, {
+      headers: {
+        'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      timeout: 45000, // 45 second timeout for batch
+      maxRedirects: 5
+    });
+
+    let responseContent = response.data.choices[0].message.content;
+    
+    // Clean up markdown formatting if present
+    if (responseContent.includes('```json')) {
+      responseContent = responseContent.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+    }
+    
+    // Validate response content
+    if (!responseContent || responseContent.trim().length === 0) {
+      throw new Error('Empty response from DeepSeek API');
+    }
+    
+    let batchResults;
+    try {
+      batchResults = JSON.parse(responseContent);
+    } catch (parseError) {
+      throw new Error(`Failed to parse DeepSeek response: ${parseError.message}`);
+    }
+    
+    // Validate batch results structure
+    if (!Array.isArray(batchResults)) {
+      throw new Error('DeepSeek response is not an array');
+    }
+    
+    console.log(`✅ Batch analysis successful for ${emails.length} emails`);
+    
+    // Convert batch results back to individual email analyses
+    const analyses = [];
+    for (let i = 0; i < emailContents.length; i++) {
+      const emailContent = emailContents[i];
+      const batchResult = batchResults[i] || batchResults.find(r => r.emailIndex === i + 1);
+      
+      if (batchResult && batchResult.qualityScore !== undefined) {
+        const analysis = {
+          id: emailContent.id,
+          subject: emailContent.subject,
+          from: emailContent.from,
+          body: emailContent.body,
+          needsImprovement: {
+            needsImprovement: batchResult.qualityScore < 7,
+            aiAnalysis: {
+              qualityScore: batchResult.qualityScore || 0,
+              emailType: batchResult.emailType || 'unknown',
+              isWelcomeSequence: batchResult.isWelcomeSequence || false,
+              businessOpportunity: batchResult.businessOpportunity || 'none',
+              reason: batchResult.reason || 'No reason provided'
+            }
+          },
+          isWelcomeSequence: {
+            isWelcome: batchResult.isWelcomeSequence || false,
+            confidence: (batchResult.qualityScore || 0) >= 7 ? 'high' : 'medium'
+          }
+        };
+        
+        analyses.push(analysis);
+        
+        // Log results
+        if (batchResult.isWelcomeSequence) {
+          console.log(`✅ Welcome sequence email: ${emailContent.subject} (Score: ${batchResult.qualityScore}/10)`);
+        }
+      } else {
+        console.log(`⚠️ Skipping invalid batch result for email ${i + 1}`);
+      }
+    }
+    
+    return analyses;
+    
+  } catch (error) {
+    console.log(`❌ Batch analysis failed: ${error.message}`);
+    console.log('🔄 Falling back to individual analysis...');
+    
+    // Fallback to individual analysis if batch fails
+    const fallbackAnalyses = [];
+    for (const email of emails) {
+      try {
+        const analysis = await analyzeEmailContent(email.id, oauth2Client, 'inbox', true);
+        fallbackAnalyses.push(analysis);
+      } catch (error) {
+        console.log(`⚠️ Fallback analysis failed for email ${email.id}: ${error.message}`);
+      }
+    }
+    
+    return fallbackAnalyses;
+  }
+}
+
+// NEW: Quick local scan to identify potential welcome sequence emails
+async function quickLocalScan(emails, oauth2Client) {
+  console.log(`🔍 Quick local scan of ${emails.length} emails for welcome sequence indicators...`);
+  
+  const potentialWelcomeEmails = [];
+  const regularEmails = [];
+  
+  for (const email of emails) {
+    try {
+      // Get email metadata for quick scan using Gmail API
+      const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
+      const emailData = await gmail.users.messages.get({
+        userId: 'me',
+        id: email.id,
+        format: 'metadata',
+        metadataHeaders: ['Subject']
+      });
+      
+      const subject = emailData.data.payload.headers.find(h => h.name === 'Subject')?.value || '';
+      const subjectLower = subject.toLowerCase();
+      
+      // Quick keyword-based detection using subject only (faster)
+      const welcomeKeywords = [
+        'welcome', 'welcome to', 'welcome aboard', 'welcome to the family',
+        'get started', 'getting started', 'first step', 'first lesson',
+        'here\'s what\'s next', 'what to expect', 'your journey begins',
+        'thank you for joining', 'glad you\'re here', 'excited to have you',
+        'let\'s begin', 'ready to start', 'your first', 'introduction'
+      ];
+      
+      const confirmationKeywords = [
+        'confirm', 'confirmation', 'verify', 'verification', 'activate',
+        'click to confirm', 'please confirm', 'confirm your email'
+      ];
+      
+      const hasWelcomeKeywords = welcomeKeywords.some(keyword => 
+        subjectLower.includes(keyword)
+      );
+      
+      const hasConfirmationKeywords = confirmationKeywords.some(keyword => 
+        subjectLower.includes(keyword)
+      );
+      
+      // More conservative scoring system - only flag emails that are CLEARLY welcome sequences
+      let score = 0;
+      if (hasWelcomeKeywords) score += 2; // Reduced from 3 to 2
+      if (hasConfirmationKeywords) score += 0; // Don't count confirmations as welcome sequences
+      if (subject.length > 20) score += 0; // Don't count long subjects as welcome indicators
+      if (subject.length > 40) score += 0; // Don't count very long subjects as welcome indicators
+      
+      // Only flag emails that are VERY likely to be welcome sequences
+      if (score >= 2 && hasWelcomeKeywords) {
+        potentialWelcomeEmails.push({ ...email, localScore: score, subject });
+      } else {
+        regularEmails.push({ ...email, localScore: score, subject });
+      }
+      
+    } catch (error) {
+      console.log(`⚠️ Error in quick scan for email ${email.id}: ${error.message}`);
+      // If we can't scan it, treat as regular email
+      regularEmails.push({ ...email, localScore: 0, subject: 'Unknown' });
+    }
+  }
+  
+  console.log(`🎯 Quick scan results: ${potentialWelcomeEmails.length} potential welcome emails, ${regularEmails.length} regular emails`);
+  
+  return {
+    potentialWelcomeEmails: potentialWelcomeEmails.sort((a, b) => b.localScore - a.localScore),
+    regularEmails
+  };
+}
+
 // Main function to check all signup emails
 async function checkSignupEmails() {
   console.log('🚀 Phase 3: Checking Gmail for signup emails...\n');
@@ -1005,49 +1297,173 @@ async function checkSignupEmails() {
     const domain = extractDomain(result.url);
     if (!domain) continue;
 
-    console.log(`\n🔍 Checking emails from: ${domain}`);
-    
-    // Wait a bit between API calls to avoid rate limiting
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    const emailResults = await checkEmailsFromDomain(domain, oauth2Client);
-    
-    if (emailResults.totalEmails > 0) {
-      console.log(`📧 ${domain}: ${emailResults.inboxEmails.length} inbox, ${emailResults.spamEmails.length} spam`);
+    try {
+      console.log(`\n🔍 Checking emails from: ${domain}`);
       
-      // Step 1: Analyze all emails with fast local analysis to identify welcome sequence emails
-      const allEmailAnalyses = [];
-      for (const email of emailResults.inboxEmails) {
-        const analysis = await analyzeEmailContent(email.id, oauth2Client, 'inbox', false);
-        allEmailAnalyses.push(analysis);
-        emailAnalysis.successful.push(analysis);
-      }
+      // Intelligent rate limiting: longer delays for domains with many emails
+      const rateLimitDelay = Math.min(1000 + (signupResults.indexOf(result) * 200), 3000); // Max 3 seconds
+      await new Promise(resolve => setTimeout(resolve, rateLimitDelay));
       
-      // Step 2: Find welcome sequence emails for AI analysis
-      const welcomeSequenceEmails = allEmailAnalyses.filter(analysis => analysis.isWelcomeSequence.isWelcome);
-      console.log(`🔍 Found ${welcomeSequenceEmails.length} welcome sequence emails out of ${allEmailAnalyses.length} total`);
+      const emailResults = await checkEmailsFromDomain(domain, oauth2Client);
       
-      // Step 3: Do detailed AI analysis only on welcome sequence emails for accuracy
-      for (const welcomeEmail of welcomeSequenceEmails) {
-        console.log(`🤖 AI analyzing welcome sequence email: ${welcomeEmail.subject}`);
-        const aiAnalysis = await analyzeEmailContent(welcomeEmail.messageId, oauth2Client, 'inbox', true);
-        welcomeEmail.needsImprovement = aiAnalysis.needsImprovement; // Replace with detailed AI analysis
-        emailAnalysis.welcomeSequences.push(welcomeEmail);
-      }
-
-      // Analyze spam emails (pitch opportunity!)
-      for (const email of emailResults.spamEmails) {
-        const analysis = await analyzeEmailContent(email.id, oauth2Client, 'spam', false);
-        emailAnalysis.spamDetected.push(analysis);
+      if (emailResults.totalEmails > 0) {
+        console.log(`📧 ${domain}: ${emailResults.inboxEmails.length} inbox, ${emailResults.spamEmails.length} spam`);
         
-        console.log(`🚨 SPAM DETECTED from ${domain}! Pitch your "get out of spam" service!`);
+        // HYBRID APPROACH: Quick local scan + Batch AI analysis for efficiency
+        const emailsToAnalyze = emailResults.inboxEmails.slice(0, 15);
+        const laterEmails = emailResults.inboxEmails.slice(15);
+        
+        console.log(`🔍 Step 1: Quick local scan of first ${emailsToAnalyze.length} emails...`);
+        
+        // Step 1: Quick local scan to identify promising emails
+        const scanResults = await quickLocalScan(emailsToAnalyze, oauth2Client);
+        const potentialWelcomeEmails = scanResults.potentialWelcomeEmails;
+        const regularEmails = scanResults.regularEmails;
+        
+        console.log(`🎯 Quick scan identified ${potentialWelcomeEmails.length} potential welcome emails`);
+        
+        const welcomeSequenceEmails = [];
+        const allEmailAnalyses = [];
+        
+        // Step 2: Batch AI analysis on promising emails (max 5 at once for efficiency)
+        if (potentialWelcomeEmails.length > 0) {
+          const batchSize = 5; // Process 5 emails at once
+          for (let i = 0; i < potentialWelcomeEmails.length; i += batchSize) {
+            const batch = potentialWelcomeEmails.slice(i, i + batchSize);
+            console.log(`🚀 Batch AI analysis ${Math.floor(i/batchSize) + 1}: analyzing ${batch.length} promising emails...`);
+            
+            try {
+              const batchAnalyses = await batchAnalyzeWelcomeSequences(batch, oauth2Client);
+              if (batchAnalyses && batchAnalyses.length > 0) {
+                allEmailAnalyses.push(...batchAnalyses);
+                emailAnalysis.successful.push(...batchAnalyses);
+                
+                // Identify welcome sequence emails from batch results
+                for (const analysis of batchAnalyses) {
+                  if (analysis.needsImprovement?.aiAnalysis?.emailType === 'welcome_sequence' || 
+                      analysis.needsImprovement?.aiAnalysis?.emailType === 'double_opt_in') {
+                    welcomeSequenceEmails.push(analysis);
+                    emailAnalysis.welcomeSequences.push(analysis);
+                    
+                    // Log whether it's good or needs improvement
+                    const qualityScore = analysis.needsImprovement?.aiAnalysis?.qualityScore || 0;
+                    const isGood = qualityScore >= 7;
+                    const status = isGood ? '✅ GOOD' : '⚠️ NEEDS IMPROVEMENT';
+                    console.log(`${status} Welcome sequence email: ${analysis.subject} (Score: ${qualityScore}/10)`);
+                  }
+                }
+              }
+              
+              // Rate limiting between batches to avoid API quotas
+              if (i + batchSize < potentialWelcomeEmails.length) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+              }
+            } catch (batchError) {
+              console.log(`⚠️ Batch analysis failed for ${domain}: ${batchError.message}`);
+              // Continue with other batches
+            }
+          }
+        }
+        
+        // Step 3: Fast local analysis for remaining emails (regular + later emails)
+        const remainingEmails = [...regularEmails, ...laterEmails];
+        if (remainingEmails.length > 0) {
+          console.log(`⚡ Fast local analysis of ${remainingEmails.length} remaining emails...`);
+          for (const email of remainingEmails) {
+            try {
+              const analysis = await analyzeEmailContent(email.id, oauth2Client, 'inbox', false);
+              allEmailAnalyses.push(analysis);
+              emailAnalysis.successful.push(analysis);
+            } catch (emailError) {
+              console.log(`⚠️ Email analysis failed for ${email.id}: ${emailError.message}`);
+            }
+          }
+        }
+        
+        console.log(`🎯 Found ${welcomeSequenceEmails.length} welcome sequence emails through hybrid analysis`);
+        console.log(`📊 Total emails analyzed: ${allEmailAnalyses.length} (${potentialWelcomeEmails.length} with AI batch, ${remainingEmails.length} local only)`);
+        console.log(`⚡ Speed improvement: ~${Math.ceil(potentialWelcomeEmails.length / 5)}x faster than individual AI calls`);
+
+        // Analyze spam emails (pitch opportunity!)
+        for (const email of emailResults.spamEmails) {
+          try {
+            const analysis = await analyzeEmailContent(email.id, oauth2Client, 'spam', false);
+            emailAnalysis.spamDetected.push(analysis);
+            
+            console.log(`🚨 SPAM DETECTED from ${domain}! Pitch your "get out of spam" service!`);
+          } catch (spamError) {
+            console.log(`⚠️ Spam email analysis failed for ${email.id}: ${spamError.message}`);
+          }
+        }
+      } else {
+        emailAnalysis.noResponse.push({
+          domain,
+          url: result.url,
+          reason: 'No emails received after signup'
+        });
       }
-    } else {
+    } catch (domainError) {
+      console.log(`❌ Error processing domain ${domain}: ${domainError.message}`);
       emailAnalysis.noResponse.push({
         domain,
         url: result.url,
-        reason: 'No emails received after signup'
+        reason: `Error: ${domainError.message}`
       });
+      
+      // Exponential backoff for failed domains
+      const backoffDelay = Math.min(2000 * Math.pow(2, Math.min(signupResults.indexOf(result) || 0, 3)), 10000);
+      await new Promise(resolve => setTimeout(resolve, backoffDelay));
+    }
+  }
+
+  // Progress summary after main email processing
+  console.log('\n🎯 MAIN EMAIL PROCESSING COMPLETE!');
+  console.log('=====================================');
+  console.log(`📧 Domains processed: ${signupResults.length}`);
+  console.log(`✅ Successful deliveries: ${emailAnalysis.successful.length}`);
+  console.log(`🚨 Spam detected: ${emailAnalysis.spamDetected.length}`);
+  console.log(`📨 Welcome sequences found: ${emailAnalysis.welcomeSequences.length}`);
+  console.log(`❌ No response: ${emailAnalysis.noResponse.length}`);
+  console.log(`🔍 Smart matches: ${emailAnalysis.smartMatches.length}`);
+  
+  // Show what domains have what status
+  if (emailAnalysis.successful.length > 0) {
+    console.log('\n📊 DOMAIN STATUS BREAKDOWN:');
+    const domainStatuses = new Map();
+    
+    for (const email of emailAnalysis.successful) {
+      const domain = extractDomain(email.from);
+      if (domain) {
+        if (!domainStatuses.has(domain)) {
+          domainStatuses.set(domain, {
+            emails: [],
+            welcomeSequences: [],
+            spam: []
+          });
+        }
+        
+        const status = domainStatuses.get(domain);
+        status.emails.push(email);
+        
+        if (email.isWelcomeSequence?.isWelcome) {
+          status.welcomeSequences.push(email);
+        }
+      }
+    }
+    
+    for (const [domain, status] of domainStatuses) {
+      const welcomeCount = status.welcomeSequences.length;
+      const totalEmails = status.emails.length;
+      
+      if (welcomeCount === 0) {
+        console.log(`   • ${domain}: NO WELCOME SEQUENCE (${totalEmails} emails)`);
+      } else if (welcomeCount === 1) {
+        console.log(`   • ${domain}: NO WELCOME SEQUENCE (${welcomeCount} single email, not a sequence)`);
+      } else {
+        const hasWeak = status.welcomeSequences.some(e => e.needsImprovement?.needsImprovement);
+        const statusText = hasWeak ? 'WEAK WELCOME SEQUENCE' : 'GOOD WELCOME SEQUENCE';
+        console.log(`   • ${domain}: ${statusText} (${welcomeCount} emails)`);
+      }
     }
   }
 
@@ -1126,19 +1542,446 @@ async function checkSignupEmails() {
   // Now detect founder names for all sites
   console.log('\n🔍 Starting founder name detection...');
   
-  // Skip Puppeteer for now and focus on email analysis
-  console.log('📧 Skipping founder detection to focus on email analysis...');
+  // Automatic founder extraction will happen at the end via email analysis
+  console.log('📧 Founder names will be automatically extracted from email data...');
   
   // Process the emails we found
   console.log('\n📊 Processing found emails...');
   
   // Generate comprehensive report
   await generateEmailReport();
-
-  // Generate comprehensive report
-  await generateEmailReport();
   
-  console.log('\n✅ Phase 3 Complete! Email analysis report generated.');
+  // Final summary and next steps
+  await generateFinalSummary();
+  
+  // 📸 CAPTURE GMAIL SCREENSHOTS FOR OUTREACH
+  console.log('\n📸 Starting Gmail screenshot capture for outreach...');
+  await captureGmailEmailScreenshots();
+  
+  console.log('\n✅ Phase 3 Complete! Email analysis + screenshots generated.');
+}
+
+// Generate final summary with actionable insights
+async function generateFinalSummary() {
+  console.log('\n🎯 FINAL ANALYSIS SUMMARY');
+  console.log('==========================');
+  
+  // Count domains by status
+  const domainStatuses = new Map();
+  const processedDomains = new Set();
+  
+  // Count from successful emails
+  for (const email of emailAnalysis.successful) {
+    const domain = extractDomain(email.from);
+    if (domain && !processedDomains.has(domain)) {
+      processedDomains.add(domain);
+      
+      if (email.isWelcomeSequence?.isWelcome) {
+        const welcomeCount = emailAnalysis.welcomeSequences.filter(e => 
+          extractDomain(e.from) === domain
+        ).length;
+        
+        if (welcomeCount === 1) {
+          domainStatuses.set(domain, 'NO_WELCOME_SEQUENCE');
+        } else if (welcomeCount >= 2) {
+          const hasWeak = emailAnalysis.welcomeSequences.filter(e => 
+            extractDomain(e.from) === domain
+          ).some(e => e.needsImprovement?.needsImprovement);
+          domainStatuses.set(domain, hasWeak ? 'WEAK_WELCOME_SEQUENCE' : 'GOOD_WELCOME_SEQUENCE');
+        }
+      } else {
+        domainStatuses.set(domain, 'NO_WELCOME_SEQUENCE');
+      }
+    }
+  }
+  
+  // Count from spam
+  for (const email of emailAnalysis.spamDetected) {
+    const domain = extractDomain(email.from);
+    if (domain && !processedDomains.has(domain)) {
+      processedDomains.add(domain);
+      domainStatuses.set(domain, 'IN_SPAM');
+    }
+  }
+  
+  // Count from no response
+  for (const noResponse of emailAnalysis.noResponse) {
+    if (!processedDomains.has(noResponse.domain)) {
+      processedDomains.add(noResponse.domain);
+      domainStatuses.set(noResponse.domain, 'NO_RESPONSE');
+    }
+  }
+  
+  // Generate summary
+  const summary = {
+    total: domainStatuses.size,
+    inSpam: Array.from(domainStatuses.values()).filter(s => s === 'IN_SPAM').length,
+    weakWelcome: Array.from(domainStatuses.values()).filter(s => s === 'WEAK_WELCOME_SEQUENCE').length,
+    goodWelcome: Array.from(domainStatuses.values()).filter(s => s === 'GOOD_WELCOME_SEQUENCE').length,
+    noWelcome: Array.from(domainStatuses.values()).filter(s => s === 'NO_WELCOME_SEQUENCE').length,
+    noResponse: Array.from(domainStatuses.values()).filter(s => s === 'NO_RESPONSE').length
+  };
+  
+  console.log(`📊 TOTAL DOMAINS ANALYZED: ${summary.total}`);
+  console.log(`🚨 IN SPAM (Pitch deliverability service): ${summary.inSpam}`);
+  console.log(`⚠️ WEAK WELCOME SEQUENCE (Pitch improvement service): ${summary.weakWelcome}`);
+  console.log(`✅ GOOD WELCOME SEQUENCE (No action needed): ${summary.goodWelcome}`);
+  console.log(`❌ NO WELCOME SEQUENCE (Pitch creation service): ${summary.noWelcome}`);
+  console.log(`📭 NO RESPONSE (Check manually): ${summary.noResponse}`);
+  
+  // Show specific domains for each category
+  console.log('\n🎯 ACTIONABLE OPPORTUNITIES:');
+  
+  if (summary.inSpam > 0) {
+    console.log('\n🚨 SPAM OPPORTUNITIES (High conversion potential!):');
+    for (const [domain, status] of domainStatuses) {
+      if (status === 'IN_SPAM') {
+        console.log(`   • ${domain} - Pitch your "get out of spam" service`);
+      }
+    }
+  }
+  
+  if (summary.weakWelcome > 0) {
+    console.log('\n⚠️ WEAK WELCOME SEQUENCES (Improvement opportunities):');
+    for (const [domain, status] of domainStatuses) {
+      if (status === 'WEAK_WELCOME_SEQUENCE') {
+        console.log(`   • ${domain} - Pitch your sequence improvement service`);
+      }
+    }
+  }
+  
+  if (summary.noWelcome > 0) {
+    console.log('\n❌ NO WELCOME SEQUENCES (Creation opportunities):');
+    for (const [domain, status] of domainStatuses) {
+      if (status === 'NO_WELCOME_SEQUENCE') {
+        console.log(`   • ${domain} - Pitch your sequence creation service`);
+      }
+    }
+  }
+  
+  console.log('\n💡 NEXT STEPS:');
+  console.log('   1. Check the generated CSV files for detailed data');
+  console.log('   2. Focus on SPAM opportunities first (highest conversion)');
+  console.log('   3. Then target WEAK sequences (improvement service)');
+  console.log('   4. Finally, NO WELCOME sequences (creation service)');
+  console.log('   5. Use the personalized outreach templates in the CSV files');
+  
+  // Save final summary
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const finalSummary = {
+    timestamp: new Date().toISOString(),
+    summary,
+    domainStatuses: Object.fromEntries(domainStatuses),
+    recommendations: {
+      highPriority: summary.inSpam > 0 ? 'SPAM opportunities' : 'WEAK sequences',
+      mediumPriority: summary.weakWelcome > 0 ? 'WEAK sequences' : 'NO sequences',
+      lowPriority: summary.noWelcome > 0 ? 'NO sequences' : 'None'
+    }
+  };
+  
+  await fs.writeFile(`final-summary-${timestamp}.json`, JSON.stringify(finalSummary, null, 2));
+  console.log(`\n📁 Final summary saved to: final-summary-${timestamp}.json`);
+  
+  // 🎯 AUTOMATIC FOUNDER EXTRACTION & SPREADSHEET GENERATION
+  await generateFounderSpreadsheet(timestamp);
+}
+
+// Automatic founder extraction from email data and spreadsheet generation
+async function generateFounderSpreadsheet(timestamp) {
+  console.log('\n📊 GENERATING FOUNDER NAMES SPREADSHEET...');
+  console.log('===========================================');
+  console.log('💡 Note: Email bodies are truncated in current data, so sign-off detection is limited.');
+  console.log('   Founder names are extracted from "from" fields and email headers.');
+  
+  const founderSpreadsheetData = [];
+  const processedDomains = new Set();
+  
+  // Extract founder names from email analysis data
+  try {
+    // Check if we have email analysis files
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) {
+      console.log('❌ No email analysis files found. Cannot extract founder names.');
+      return;
+    }
+    
+    // Process the most recent email analysis file
+    const latestFile = emailAnalysisFiles.sort().pop();
+    console.log(`📖 Reading email data from: ${latestFile}`);
+    
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    
+    // Extract unique founder names from email "from" fields
+    for (const email of emailData) {
+      if (!email.from) continue;
+      
+      const domain = extractEmailDomain(email.from);
+      if (!domain || processedDomains.has(domain)) continue;
+      
+      processedDomains.add(domain);
+      
+      // Extract founder name using enhanced method (from field + sign-offs)
+      const founderInfo = await extractFounderWithSignOffs(domain, emailData);
+      
+      if (founderInfo) {
+        // Get lead magnet info
+        const leadMagnet = getLeadMagnetForDomain(domain);
+        
+        founderSpreadsheetData.push({
+          domain,
+          fullName: founderInfo.fullName,
+          firstName: founderInfo.firstName,
+          lastName: founderInfo.lastName,
+          email: founderInfo.email,
+          leadMagnet: leadMagnet || 'Unknown Lead Magnet'
+        });
+        
+        console.log(`✅ Extracted: ${founderInfo.fullName} from ${domain}`);
+      } else {
+        // Check if this is a generic business name
+        const fromField = email.from;
+        if (fromField.includes('Pave Your Way') || fromField.includes('hello@')) {
+          console.log(`ℹ️  Generic business name for: ${domain} (no individual founder)`);
+        } else {
+          console.log(`❌ No founder name found for: ${domain}`);
+        }
+      }
+    }
+    
+    // Generate CSV spreadsheet
+    if (founderSpreadsheetData.length > 0) {
+      const csvHeader = 'Domain,Full Name,First Name,Last Name,Email,Lead Magnet\n';
+      const csvRows = founderSpreadsheetData.map(founder => 
+        `${founder.domain},"${founder.fullName}","${founder.firstName}","${founder.lastName}",${founder.email},"${founder.leadMagnet}"`
+      ).join('\n');
+      
+      const csvContent = csvHeader + csvRows;
+      const filename = `founder-names-spreadsheet-${timestamp}.csv`;
+      
+      await fs.writeFile(filename, csvContent);
+      
+      console.log(`\n🎯 FOUNDER NAMES EXTRACTED SUCCESSFULLY!`);
+      console.log('=========================================');
+      
+      founderSpreadsheetData.forEach((founder, index) => {
+        console.log(`${index + 1}. ${founder.domain}`);
+        console.log(`   Full Name: ${founder.fullName}`);
+        console.log(`   First Name: ${founder.firstName}`);
+        console.log(`   Last Name: ${founder.lastName}`);
+        console.log(`   Email: ${founder.email}`);
+        console.log(`   Lead Magnet: ${founder.leadMagnet}`);
+        console.log('   ---');
+      });
+      
+      console.log(`\n📊 Total founders extracted: ${founderSpreadsheetData.length}`);
+      console.log(`💾 Spreadsheet saved to: ${filename}`);
+      console.log(`📈 Ready to import into Excel/Google Sheets!`);
+      
+    } else {
+      console.log('❌ No founder names could be extracted from email data.');
+    }
+    
+  } catch (error) {
+    console.error('❌ Error generating founder spreadsheet:', error.message);
+  }
+}
+
+// Extract domain from email address
+function extractEmailDomain(emailString) {
+  try {
+    const match = emailString.match(/@([^>]+)/);
+    return match ? match[1].trim() : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Extract founder info from email "from" field
+function extractFounderFromEmail(fromField) {
+  try {
+    let founderName = '';
+    let email = '';
+    
+    // Extract email address
+    const emailMatch = fromField.match(/<([^>]+)>/);
+    email = emailMatch ? emailMatch[1] : '';
+    
+    // Extract name from different formats
+    if (fromField.includes('"') && fromField.includes('<')) {
+      // Format: "Name | Business" <email@domain.com>
+      const nameMatch = fromField.match(/"([^"|]+)/);
+      if (nameMatch) {
+        founderName = nameMatch[1].split('|')[0].trim(); // Remove business name after |
+      }
+    } else if (fromField.includes('<')) {
+      // Format: Name <email@domain.com>
+      const nameMatch = fromField.match(/^([^<]+)/);
+      if (nameMatch) {
+        founderName = nameMatch[1].trim();
+      }
+    } else {
+      // Format: email@domain.com
+      return null;
+    }
+    
+    if (!founderName || founderName.toLowerCase().includes('pave your way')) {
+      // Skip generic business names
+      return null;
+    }
+    
+    // Split into first and last name
+    const nameParts = founderName.split(' ').filter(part => part.length > 0);
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+    
+    return {
+      fullName: founderName,
+      firstName,
+      lastName,
+      email
+    };
+    
+  } catch (error) {
+    return null;
+  }
+}
+
+// Enhanced founder extraction that looks for sign-offs in email bodies
+async function extractFounderWithSignOffs(domain, emailData) {
+  try {
+    // First try to get founder from "from" field
+    const domainEmails = emailData.filter(email => {
+      if (!email.from) return false;
+      const emailDomain = extractEmailDomain(email.from);
+      return emailDomain === domain;
+    });
+    
+    if (domainEmails.length === 0) {
+      return null;
+    }
+    
+    // Try to extract from "from" field first
+    const founderFromField = extractFounderFromEmail(domainEmails[0].from);
+    if (founderFromField && founderFromField.firstName) {
+      return founderFromField;
+    }
+    
+    // If no name found in "from" field, search for sign-offs in email bodies
+    console.log(`🔍 No founder name in "from" field for ${domain}, searching for sign-offs...`);
+    
+    const signOffPatterns = [
+      /best\s+regards,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /cheers,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /sincerely,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /thanks,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /regards,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /yours,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /warmly,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /kindly,?\s+([a-z]+(?:\s+[a-z]+)?)/i,
+      /-?\s*([a-z]+(?:\s+[a-z]+)?)\s*$/im,  // Name at end of email
+      /^([a-z]+(?:\s+[a-z]+)?)\s*$/im        // Name on its own line
+    ];
+    
+    // Search through multiple emails for sign-offs
+    for (const email of domainEmails.slice(0, 10)) { // Check first 10 emails
+      if (!email.body) continue;
+      
+      const bodyText = email.body.toLowerCase();
+      
+      for (const pattern of signOffPatterns) {
+        const match = bodyText.match(pattern);
+        if (match && match[1]) {
+          const potentialName = match[1].trim();
+          
+          // Validate the name (should be 2-4 words, not too long)
+          if (potentialName.length >= 2 && potentialName.length <= 30 && 
+              !potentialName.includes('http') && !potentialName.includes('www') &&
+              !potentialName.includes('@') && !potentialName.includes('.com')) {
+            
+            console.log(`✅ Found founder name in sign-off: "${potentialName}" from ${domain}`);
+            
+            // Split into first and last name
+            const nameParts = potentialName.split(' ').filter(part => part.length > 0);
+            const firstName = nameParts[0] || '';
+            const lastName = nameParts.slice(1).join(' ') || '';
+            
+            return {
+              fullName: potentialName,
+              firstName,
+              lastName,
+              email: domainEmails[0].from.match(/<([^>]+)>/)?.[1] || '',
+              source: 'Email sign-off detection'
+            };
+          }
+        }
+      }
+    }
+    
+    console.log(`❌ No founder name found in sign-offs for ${domain}`);
+    return null;
+    
+  } catch (error) {
+    console.error(`Error extracting founder with sign-offs for ${domain}:`, error.message);
+    return null;
+  }
+}
+
+// Get lead magnet for domain (enhanced mapping)
+function getLeadMagnetForDomain(domain) {
+  const leadMagnets = {
+    'ninetyfourmarketing.com': 'Marketing Strategy Guide',
+    'buildonyoutube.com': 'YouTube Success Blueprint', 
+    'mywifequitherjob.com': 'Financial Freedom Course',
+    'paveyourway.com': 'Business Growth Guide',
+    'wthncoaching.com': 'Coaching Program'
+  };
+  
+  return leadMagnets[domain] || `Lead Magnet from ${domain}`;
+}
+
+// Get founder name from email data for outreach generation
+async function getFounderNameFromEmailData(domain) {
+  try {
+    // Check if we have email analysis files
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) {
+      return 'there'; // Fallback if no email data
+    }
+    
+    // Process the most recent email analysis file
+    const latestFile = emailAnalysisFiles.sort().pop();
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    
+    // Find emails from this domain
+    const domainEmails = emailData.filter(email => {
+      if (!email.from) return false;
+      const emailDomain = extractEmailDomain(email.from);
+      return emailDomain === domain;
+    });
+    
+    if (domainEmails.length === 0) {
+      return 'there'; // No emails from this domain
+    }
+    
+    // Extract founder name using enhanced method (from field + sign-offs)
+    const founderInfo = await extractFounderWithSignOffs(domain, emailData);
+    
+    if (founderInfo && founderInfo.firstName) {
+      return founderInfo.firstName; // Use first name for personalization
+    } else if (founderInfo && founderInfo.fullName) {
+      return founderInfo.fullName; // Use full name if no first name
+    } else {
+      return 'there'; // Fallback
+    }
+    
+  } catch (error) {
+    console.error(`Error getting founder name for ${domain}:`, error.message);
+    return 'there'; // Fallback
+  }
 }
 
 // Extract domain from URL
@@ -1450,16 +2293,59 @@ function determineDomainStatus(domain) {
     site.domain === domain
   );
 
-  if (domainSpam.length > 0) {
-    return EMAIL_STATUS.IN_SPAM;
-  } else if (domainInbox.length > 0) {
-    const hasWelcome = domainInbox.some(email => email.isWelcomeSequence.isWelcome);
-    if (hasWelcome) {
-      const needsOutreach = domainInbox.some(email => email.needsOutreach);
-      return needsOutreach ? EMAIL_STATUS.WEAK_WELCOME : EMAIL_STATUS.GOOD_WELCOME;
+  // Debug logging
+  console.log(`🔍 Debug: ${domain} - Inbox emails: ${domainInbox.length}, Spam: ${domainSpam.length}, NoResponse: ${domainNoResponse ? 'Yes' : 'No'}`);
+  
+  if (domainInbox.length > 0) {
+    const welcomeEmails = domainInbox.filter(email => email.isWelcomeSequence?.isWelcome);
+    console.log(`🔍 Debug: ${domain} - Welcome emails found: ${welcomeEmails.length}`);
+    
+    if (welcomeEmails.length > 0) {
+      // ONLY count emails that were analyzed by AI as welcome sequences
+      const aiAnalyzedWelcomeEmails = welcomeEmails.filter(email => 
+        email.needsImprovement?.aiAnalysis?.qualityScore // Has AI score
+      );
+      
+      console.log(`🔍 Debug: ${domain} - AI-analyzed welcome emails: ${aiAnalyzedWelcomeEmails.length}`);
+      
+      if (aiAnalyzedWelcomeEmails.length > 0) {
+        // Only consider AI-analyzed emails for quality assessment
+        aiAnalyzedWelcomeEmails.forEach((email, i) => {
+          const score = email.needsImprovement?.aiAnalysis?.qualityScore || 'N/A';
+          const needsImprovement = email.needsImprovement?.needsImprovement || false;
+          console.log(`🔍 Debug: ${domain} - AI Welcome email ${i+1}: Score ${score}/10, Needs improvement: ${needsImprovement}`);
+        });
+        
+        const hasWeakWelcome = aiAnalyzedWelcomeEmails.some(email => email.needsImprovement?.needsImprovement);
+        
+        // BUSINESS LOGIC: Proper sequence detection
+        if (aiAnalyzedWelcomeEmails.length === 1) {
+          // Single email = no sequence, even if good quality
+          const status = EMAIL_STATUS.NO_WELCOME;
+          console.log(`🔍 Debug: ${domain} - Single email found, not a sequence. Status: ${status}`);
+          return status;
+        } else if (aiAnalyzedWelcomeEmails.length >= 2) {
+          // Multiple emails = actual sequence
+          const status = hasWeakWelcome ? EMAIL_STATUS.WEAK_WELCOME : EMAIL_STATUS.GOOD_WELCOME;
+          console.log(`🔍 Debug: ${domain} - ${aiAnalyzedWelcomeEmails.length} emails form sequence. Status: ${status}`);
+          return status;
+        } else {
+          // Fallback (shouldn't happen but safety)
+          const status = EMAIL_STATUS.NO_WELCOME;
+          console.log(`🔍 Debug: ${domain} - Fallback case. Status: ${status}`);
+          return status;
+        }
+      } else {
+        // No AI-analyzed welcome emails, treat as no welcome sequence
+        console.log(`🔍 Debug: ${domain} - No AI-analyzed welcome emails, status: ${EMAIL_STATUS.NO_WELCOME}`);
+        return EMAIL_STATUS.NO_WELCOME;
+      }
     } else {
+      console.log(`🔍 Debug: ${domain} - No welcome emails, status: ${EMAIL_STATUS.NO_WELCOME}`);
       return EMAIL_STATUS.NO_WELCOME;
     }
+  } else if (domainSpam.length > 0) {
+    return EMAIL_STATUS.IN_SPAM;
   } else if (domainNoResponse) {
     return EMAIL_STATUS.NOTHING_SENT;
   } else {
@@ -1476,7 +2362,7 @@ async function generateEmailReport() {
   
   // Summary report
   const summary = `
-📊 EMAIL ANALYSIS REPORT - ${new Date().toLocaleDateString()}
+📊 EMAIL ANALYSIS REPORT - ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
 ================================================================
 
 📧 TOTAL EMAILS ANALYZED: ${emailAnalysis.successful.length + emailAnalysis.spamDetected.length}
@@ -1548,18 +2434,26 @@ ${emailAnalysis.noResponse.map(site => `  • ${site.domain}: ${site.reason}`).j
 
 // Get status breakdown for summary
 function getStatusBreakdown() {
-  const breakdown = {
-    [EMAIL_STATUS.IN_SPAM]: emailAnalysis.spamDetected.length,
-    [EMAIL_STATUS.WEAK_WELCOME]: emailAnalysis.welcomeSequences.filter(seq => seq.needsImprovement?.needsImprovement).length,
-    [EMAIL_STATUS.GOOD_WELCOME]: emailAnalysis.welcomeSequences.filter(seq => !seq.needsImprovement?.needsImprovement).length,
-    [EMAIL_STATUS.NO_WELCOME]: emailAnalysis.successful.filter(email => !email.isWelcomeSequence.isWelcome).length,
-    [EMAIL_STATUS.NOTHING_SENT]: emailAnalysis.noResponse.length,
-    [EMAIL_STATUS.ERROR]: 0
-  };
-  
-  return Object.entries(breakdown)
-    .map(([status, count]) => `  • ${status}: ${count}`)
-    .join('\n');
+  // Get all signup domains and their actual statuses
+  const signupResults = []; // This will be populated when the function is called
+  try {
+    // We need to get the actual domain statuses, but this function is called before we have them
+    // For now, return a simplified breakdown based on what we can determine
+    const breakdown = {
+      [EMAIL_STATUS.IN_SPAM]: emailAnalysis.spamDetected.length,
+      [EMAIL_STATUS.WEAK_WELCOME]: 0, // Will be calculated properly in main flow
+      [EMAIL_STATUS.GOOD_WELCOME]: 0, // Will be calculated properly in main flow
+      [EMAIL_STATUS.NO_WELCOME]: 0,   // Will be calculated properly in main flow
+      [EMAIL_STATUS.NOTHING_SENT]: emailAnalysis.noResponse.length,
+      [EMAIL_STATUS.ERROR]: 0
+    };
+    
+    return Object.entries(breakdown)
+      .map(([status, count]) => `  • ${status}: ${count}`)
+      .join('\n');
+  } catch (error) {
+    return '  • Status breakdown: Error calculating';
+  }
 }
 
 // Generate personalized outreach content
@@ -1720,13 +2614,10 @@ async function createDetailedCSV() {
       notes = 'No emails received after signup - check if signup actually worked';
     }
     
-    // Get founder information for this domain
-    const founderInfo = founderData.found.find(f => f.domain === domain) || 
-                       founderData.notFound.find(f => f.domain === domain);
-    
-    const founderName = founderInfo?.founder || 'Not found';
-    const founderConfidence = founderInfo?.confidence || 'N/A';
-    const founderSource = founderInfo?.source || 'N/A';
+    // Get founder information for this domain from email data
+    const founderName = await getFounderNameFromEmailData(domain);
+    const founderConfidence = 'N/A';
+    const founderSource = 'N/A';
     
     // Get lead magnet name from our data
     const leadMagnetInfo = leadMagnetData.successful.find(l => l.url === result.url) || 
@@ -1795,9 +2686,7 @@ async function generateOutreachFiles(timestamp) {
     if (!domain) continue;
     
     const status = determineDomainStatus(domain);
-    const founderInfo = founderData.found.find(f => f.domain === domain) || 
-                       founderData.notFound.find(f => f.domain === domain);
-    const founderName = founderInfo?.founder || 'Not found';
+    const founderName = await getFounderNameFromEmailData(domain);
     
     const leadMagnetInfo = leadMagnetData.successful.find(l => l.url === result.url) || 
                            leadMagnetData.failed.find(l => l.url === result.url);
@@ -1857,7 +2746,7 @@ async function generateOutreachFiles(timestamp) {
   }
   
   // Generate master outreach file
-  const masterOutreach = `# MASTER OUTREACH TEMPLATES - ${new Date().toLocaleDateString()}\n\n`;
+  const masterOutreach = `# MASTER OUTREACH TEMPLATES - ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}\n\n`;
   let masterContent = masterOutreach;
   
   for (const [category, entries] of Object.entries(outreachFiles)) {
@@ -1876,9 +2765,491 @@ async function generateOutreachFiles(timestamp) {
   console.log(`📧 Generated: master-outreach-${timestamp}.txt`);
 }
 
+// =============================================================================
+// 📸 GMAIL SCREENSHOT SYSTEM - AUTOMATED EMAIL CAPTURE FOR OUTREACH
+// =============================================================================
+
+// Gmail Screenshot Storage
+const screenshotData = {
+  successful: [],    // Screenshots captured successfully
+  failed: [],        // Screenshots that failed to capture
+  csv: []           // CSV data for Instantly integration
+};
+
+// 🎯 Main Gmail Screenshot Function
+async function captureGmailEmailScreenshots() {
+  console.log('\n📸 STARTING GMAIL SCREENSHOT CAPTURE...');
+  console.log('==========================================');
+  
+  try {
+    // Create screenshots directory
+    await fs.mkdir('./screenshots', { recursive: true });
+    console.log('📁 Screenshots directory created');
+    
+    // Get OAuth2 client
+    const oauth2Client = await getGmailAuthForScreenshots();
+    console.log('✅ Gmail authentication successful');
+    
+    // Get domains to screenshot
+    const domainsToScreenshot = await getDomainsForScreenshots();
+    console.log(`🎯 Found ${domainsToScreenshot.length} domains to screenshot`);
+    
+    // Capture screenshots for each domain
+    for (const domainData of domainsToScreenshot) {
+      console.log(`\n📸 Processing ${domainData.domain}...`);
+      
+      try {
+        const screenshotResult = await captureEmailScreenshot(domainData, oauth2Client);
+        
+        if (screenshotResult.success) {
+          screenshotData.successful.push(screenshotResult);
+          console.log(`✅ Screenshot captured: ${screenshotResult.filename}`);
+        } else {
+          screenshotData.failed.push(screenshotResult);
+          console.log(`❌ Screenshot failed: ${screenshotResult.error}`);
+        }
+        
+        // Rate limiting - wait between screenshots
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+      } catch (error) {
+        console.error(`❌ Error processing ${domainData.domain}:`, error.message);
+        screenshotData.failed.push({
+          domain: domainData.domain,
+          error: error.message,
+          success: false
+        });
+      }
+    }
+    
+    // Generate CSV for Instantly integration
+    await generateScreenshotCSV();
+    
+    // Generate summary
+    console.log('\n🎯 SCREENSHOT CAPTURE COMPLETE!');
+    console.log('================================');
+    console.log(`✅ Successful: ${screenshotData.successful.length}`);
+    console.log(`❌ Failed: ${screenshotData.failed.length}`);
+    console.log(`📊 CSV generated for Instantly integration`);
+    
+  } catch (error) {
+    console.error('❌ Gmail screenshot system error:', error.message);
+  }
+}
+
+// 🔐 Gmail Authentication using existing tokens
+async function getGmailAuthForScreenshots() {
+  try {
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GMAIL_CLIENT_ID,
+      process.env.GMAIL_CLIENT_SECRET,
+      process.env.GMAIL_REDIRECT_URI
+    );
+    
+    // Load existing tokens
+    const tokens = JSON.parse(await fs.readFile('gmail-tokens.json', 'utf8'));
+    oauth2Client.setCredentials(tokens);
+    
+    return oauth2Client;
+  } catch (error) {
+    throw new Error(`Gmail authentication failed: ${error.message}`);
+  }
+}
+
+// 📧 Get domains that need screenshots
+async function getDomainsForScreenshots() {
+  try {
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) {
+      console.log('❌ No email analysis files found');
+      return [];
+    }
+    
+    const latestFile = emailAnalysisFiles.sort().pop();
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    const emails = emailData.successful || [];
+    
+    // Group emails by domain
+    const domainMap = new Map();
+    
+    emails.forEach(email => {
+      if (!email.from) return;
+      
+      const domain = extractEmailDomain(email.from);
+      if (!domain) return;
+      
+      if (!domainMap.has(domain)) {
+        domainMap.set(domain, {
+          domain,
+          emails: [],
+          founder: extractFounderFromEmail(email.from)?.firstName || 'there',
+          firstEmail: email
+        });
+      }
+      
+      domainMap.get(domain).emails.push(email);
+    });
+    
+    return Array.from(domainMap.values());
+    
+  } catch (error) {
+    console.error('Error getting domains for screenshots:', error.message);
+    return [];
+  }
+}
+
+// 📸 Generate pixel-perfect Gmail email row screenshot for a specific domain
+async function captureEmailScreenshot(domainData, oauth2Client) {
+  const { domain, firstEmail, founder } = domainData;
+  
+  try {
+    console.log(`📧 Generating expanded Gmail email screenshot for ${domain}...`);
+    
+    // Launch Puppeteer
+    const browser = await puppeteer.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage'
+      ]
+    });
+    
+    try {
+      const page = await browser.newPage();
+      
+      // Set viewport for subject line area only
+      await page.setViewport({ width: 600, height: 200 });
+      
+      // Get real email data from the API
+      const emailSubject = firstEmail?.subject || 'Welcome Email';
+      const emailDate = firstEmail?.date || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const senderName = founder || 'Unknown Sender';
+      
+      // Create simple Gmail subject line screenshot (like you just screenshot the subject area)
+      const emailRowHTML = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Gmail Subject Line - ${domain}</title>
+          <style>
+            /* Gmail's exact fonts and colors */
+            @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap');
+            
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+            
+            body { 
+              font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+              background: #ffffff;
+              margin: 0;
+              padding: 20px;
+            }
+            
+            /* Simple Gmail subject line container */
+            .gmail-subject-container {
+              background: #ffffff;
+              border: 1px solid #f1f3f4;
+              border-radius: 8px;
+              padding: 20px;
+              max-width: 600px;
+              margin: 0 auto;
+              box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            }
+            
+            /* Email header info */
+            .email-header {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              margin-bottom: 16px;
+              padding-bottom: 12px;
+              border-bottom: 1px solid #f1f3f4;
+            }
+            
+            .email-sender {
+              color: #202124;
+              font-size: 14px;
+              font-weight: 500;
+            }
+            
+            .email-date {
+              color: #5f6368;
+              font-size: 12px;
+            }
+            
+            /* Email subject line - FULL VISIBLE */
+            .email-subject {
+              color: #202124;
+              font-size: 18px;
+              font-weight: 600;
+              line-height: 1.4;
+              word-wrap: break-word;
+              margin-bottom: 12px;
+            }
+            
+            /* Email preview text */
+            .email-preview {
+              color: #5f6368;
+              font-size: 14px;
+              line-height: 1.4;
+              word-wrap: break-word;
+            }
+            
+            /* Subtle Gmail branding */
+            .gmail-indicator {
+              position: absolute;
+              top: 8px;
+              right: 8px;
+              color: #5f6368;
+              font-size: 10px;
+              opacity: 0.6;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="gmail-subject-container">
+            <div class="gmail-indicator">Gmail</div>
+            
+            <div class="email-header">
+              <div class="email-sender">${senderName}</div>
+              <div class="email-date">${emailDate}</div>
+            </div>
+            
+            <div class="email-subject">${emailSubject}</div>
+            <div class="email-preview">${emailSubject}</div>
+          </div>
+        </body>
+        </html>
+      `;
+      
+      // Set the HTML content
+      await page.setContent(emailRowHTML);
+      
+      // Wait for content to render
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Take screenshot of expanded email view
+      const filename = `screenshots/${domain}-${founder}-expanded-email-${Date.now()}.png`;
+      
+      await page.screenshot({
+        path: filename,
+        fullPage: false
+      });
+      
+      console.log(`✅ Expanded Gmail email screenshot saved: ${filename}`);
+      
+      return {
+        success: true,
+        domain,
+        founder,
+        filename,
+        emailSubject: emailSubject,
+        timestamp: new Date().toISOString()
+      };
+      
+    } finally {
+      await browser.close();
+    }
+    
+  } catch (error) {
+    console.error(`❌ Expanded Gmail email screenshot failed for ${domain}:`, error.message);
+    
+    return {
+      success: false,
+      domain,
+      founder,
+      error: error.message,
+      timestamp: new Date().toISOString()
+    };
+  }
+}
+
+// 📊 Generate CSV for Instantly integration
+async function generateScreenshotCSV() {
+  try {
+    console.log('\n📊 Generating CSV for Instantly integration...');
+    
+    // CSV headers
+    const csvHeaders = [
+      "NAME",
+      "FIRSTLINE",
+      "X",
+      "LEADMAGNETNAME",
+      "SCREENSHOT_OF_EMAIL",
+      "LOOM_LINK",
+      
+      'Domain',
+      'Founder',
+      'Email',
+      'ScreenshotPath',
+      'Subject',
+      'Opening',
+      'FullEmail',
+      'LeadMagnet',
+      'Status'
+    ];
+      const founderEmail = await getFounderEmailForDomain(domain);
+    const csvRows = [];
+    
+    for (const screenshot of screenshotData.successful) {
+      const domain = screenshot.domain;
+      const founder = screenshot.founder;
+      const founderEmail = await getFounderEmailForDomain(domain);
+      const leadMagnet = getLeadMagnetForDomain(domain);
+      const status = determineDomainStatus(domain);
+      
+      // Generate outreach content
+      const outreach = generatePersonalizedOutreach(domain, status, founder, leadMagnet);
+      
+      // Generate X variable using AI
+      const xVariable = await generateXVariable(domain, leadMagnet, founder);
+      
+      csvRows.push([
+        founder, // NAME
+        outreach?.opening || `Hey ${founder}, I just signed up for your ${leadMagnet} and noticed something important...`, // FIRSTLINE
+        xVariable, // X
+        leadMagnet, // LEADMAGNETNAME
+        screenshot.filename, // SCREENSHOT_OF_EMAIL
+        "https://www.loom.com/share/your-loom-id", // LOOM_LINK
+        domain, // Domain (keeping for reference)
+        founderEmail, // Email (keeping for reference)
+        outreach?.subject || `Quick question about your email deliverability`, // Subject (keeping for reference)
+        outreach?.fullEmail || "Full outreach email content here", // FullEmail (keeping for reference)
+        status // Status (keeping for reference)
+      ]);
+    }      const leadMagnet = getLeadMagnetForDomain(domain);
+      const status = determineDomainStatus(domain);
+      
+      // Generate outreach content
+      const outreach = generatePersonalizedOutreach(domain, status, founder, leadMagnet);
+      
+            // Generate X variable using AI
+      const xVariable = await generateXVariable(domain, leadMagnet, founder);
+    }
+    
+    // Create CSV content
+    const csvContent = [
+      csvHeaders.join(','),
+      ...csvRows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    
+    // Save CSV
+    const csvFilename = `outreach-with-screenshots-${Date.now()}.csv`;
+    await fs.writeFile(csvFilename, csvContent);
+    
+    console.log(`✅ CSV generated: ${csvFilename}`);
+    console.log(`📋 Ready for Instantly integration!`);
+    
+    return csvFilename;
+    
+  } catch (error) {
+    console.error('❌ Error generating CSV:', error.message);
+    return null;
+  }
+}
+
+// 📧 Get founder email for domain
+async function getFounderEmailForDomain(domain) {
+  try {
+    const files = await fs.readdir('.');
+    const emailAnalysisFiles = files.filter(f => f.startsWith('email-analysis-') && f.endsWith('.json'));
+    
+    if (emailAnalysisFiles.length === 0) return 'contact@' + domain;
+    
+    const latestFile = emailAnalysisFiles.sort().pop();
+    const emailData = JSON.parse(await fs.readFile(latestFile, 'utf8'));
+    const emails = emailData.successful || [];
+    
+    const domainEmail = emails.find(email => {
+      if (!email.from) return false;
+      return extractEmailDomain(email.from) === domain;
+    });
+    
+    if (domainEmail) {
+      const emailMatch = domainEmail.from.match(/<([^>]+)>/);
+      return emailMatch ? emailMatch[1] : 'contact@' + domain;
+    }
+    
+    return 'contact@' + domain;
+    
+  } catch (error) {
+    return 'contact@' + domain;
+  }
+}
+
 // Run the email checker
 if (import.meta.url === `file://${process.argv[1]}`) {
   checkSignupEmails().catch(console.error);
 }
 
 export { checkSignupEmails, analyzeEmailContent, generateEmailReport };
+
+// 🎯 Generate X variable (what they're doing) using AI
+async function generateXVariable(domain, leadMagnet, founder) {
+  try {
+    console.log(`🎯 Generating X variable for ${domain}...`);
+    
+    const prompt = `Based on this information, generate a short phrase describing what this person is doing (for use in: "I know you're busy doing [X]"):
+
+Domain: ${domain}
+Lead Magnet: ${leadMagnet}
+Founder: ${founder}
+
+Examples of good X variables:
+- "coaching people on YouTube growth"
+- "teaching entrepreneurs how to scale their businesses"
+- "helping women build their fitness coaching businesses"
+- "training coaches on client acquisition"
+- "creating content for your course community"
+
+Generate a similar short phrase (3-8 words) that accurately describes what this person is busy doing based on their domain and lead magnet.
+
+Return ONLY the phrase, nothing else.`;
+
+    const response = await axios.post('https://api.deepseek.com/v1/chat/completions', {
+      model: 'deepseek-chat',
+      messages: [
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      max_tokens: 50,
+      temperature: 0.7
+    }, {
+      headers: {
+        'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const xVariable = response.data.choices[0].message.content.trim();
+    console.log(`✅ X variable for ${domain}: "${xVariable}"`);
+    
+    return xVariable;
+    
+  } catch (error) {
+    console.error(`❌ Error generating X variable for ${domain}:`, error.message);
+    
+    // Fallback based on lead magnet
+    if (leadMagnet.toLowerCase().includes('youtube')) {
+      return 'growing your YouTube channel';
+    } else if (leadMagnet.toLowerCase().includes('marketing')) {
+      return 'marketing your business';
+    } else if (leadMagnet.toLowerCase().includes('course')) {
+      return 'creating online courses';
+    } else if (leadMagnet.toLowerCase().includes('coaching')) {
+      return 'coaching your clients';
+    } else {
+      return 'building your business';
+    }
+  }
+}
+
