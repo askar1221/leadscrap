@@ -1,0 +1,24 @@
+{
+  "name": "email-opt-in-tool",
+  "version": "1.0.0",
+  "description": "Automated email list opt-in tool with CAPTCHA bypass",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "dotenv": "^16.3.1",
+    "playwright": "^1.55.0",
+    "puppeteer": "^21.11.0"
+  },
+  "keywords": [
+    "puppeteer",
+    "captcha",
+    "automation",
+    "email"
+  ],
+  "author": "",
+  "license": "MIT"
+}
