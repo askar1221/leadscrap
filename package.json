@@ -1,63 +1,24 @@
 {
-  "name": "funnel-radar",
+  "name": "email-opt-in-tool",
   "version": "1.0.0",
-  "description": "Lead Generation Automation for Copywriters",
-  "main": "main.cjs",
-  "type": "module",
+  "description": "Automated email list opt-in tool with CAPTCHA bypass",
+  "main": "index.js",
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "build": "electron-builder",
-    "test": "node phase2.js",
-    "pipeline-start": "node automated-pipeline.js start",
-    "pipeline-status": "node automated-pipeline.js status"
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "dotenv": "^16.3.1",
+    "playwright": "^1.55.0",
+    "puppeteer": "^21.11.0"
   },
   "keywords": [
-    "lead-generation",
-    "copywriting",
+    "puppeteer",
+    "captcha",
     "automation",
-    "email-marketing",
-    "client-acquisition"
+    "email"
   ],
-  "author": "Built for copywriting coaches and copywriters",
-  "license": "MIT",
-  "dependencies": {
-    "axios": "^1.6.0",
-    "dotenv": "^16.3.0",
-    "googleapis": "^128.0.0",
-    "openai": "^5.12.2",
-    "puppeteer": "^24.17.0",
-    "puppeteer-extra": "^3.3.6",
-    "puppeteer-extra-plugin-recaptcha": "^3.6.8",
-    "puppeteer-extra-plugin-stealth": "^2.11.2",
-    "puppeteer-stealth": "^0.0.1",
-    "serpapi": "^2.2.1"
-  },
-  "devDependencies": {
-    "electron": "^27.3.11",
-    "electron-builder": "^24.13.3"
-  },
-  "build": {
-    "appId": "com.funnelradar.app",
-    "productName": "Funnel Radar",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "**/*",
-      "!node_modules/**/*",
-      "!dist/**/*",
-      "!.git/**/*"
-    ],
-    "mac": {
-      "category": "public.app-category.business",
-      "icon": "assets/icon.icns"
-    },
-    "win": {
-      "icon": "assets/icon.ico"
-    },
-    "linux": {
-      "icon": "assets/icon.png"
-    }
-  }
+  "author": "",
+  "license": "MIT"
 }
