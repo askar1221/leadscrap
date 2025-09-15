@@ -2,6 +2,7 @@ const puppeteer = require('puppeteer');
 const axios = require('axios');
 const path = require('path');
 const fs = require('fs');
+const robustFormProcessor = require('./robust-form-processor.js');
 require('dotenv').config();
 
 // Configuration
@@ -10,13 +11,11 @@ const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
 // Test mode configuration
 const TEST_MODE = {
-  enabled: false, // Disable test mode to process all leads.txt URLs
-  maxSitesToTest: 15,
+  enabled: true, // Enable test mode to test integration
+  maxSitesToTest: 1,
   showDetailedLogs: true,
   fixedTestUrls: [
-    'https://www.gregfaxon.com/blog/20k-coach',
-    'https://luisazhou.com/blog/coaching-products/',
-    'https://www.innerlifeskills.com/free-life-coaching-course/'
+    'https://www.gregfaxon.com/blog/20k-coach'
   ]
 };
 
@@ -24,7 +23,7 @@ const TEST_MODE = {
 const QUALIFICATION_CRITERIA = {
   businessTypes: ['online coach', 'course creator', 'info product seller', 'digital educator', 'coach trainer', 'mentor', 'consultant', 'trainer', 'instructor', 'facilitator'],
   targetNiche: ['business coaching', 'personal development', 'marketing', 'entrepreneurship', 'health & wellness', 'fitness', 'mindfulness', 'productivity', 'coach training', 'mentoring', 'consulting', 'training', 'education'],
-  haramKeywords: ['gambling', 'alcohol', 'pork', 'casino', 'betting', 'lottery', 'pornography', 'adult content', 'illegal services'],
+  haramKeywords: ['gambling', 'alcohol', 'casino', 'betting', 'lottery', 'illegal services'],
   minLeadMagnetValue: 'free guide, checklist, template, course, webinar, or newsletter'
 };
 
@@ -58,14 +57,19 @@ async function main() {
   
   let browser;
   try {
-    // Launch browser with minimal stealth (just for page loading)
+    // Launch browser with stable configuration
     browser = await puppeteer.launch({ 
-      headless: false,
-      defaultViewport: null,
+      headless: true,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
-        '--disable-web-security'
+        '--disable-web-security',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--no-first-run',
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding'
       ]
     });
     console.log('✅ Browser launched successfully');
@@ -82,8 +86,8 @@ async function main() {
     const maxUrls = TEST_MODE.enabled ? TEST_MODE.maxSitesToTest : urlsToProcess.length;
     
     console.log(`🔍 Processing ${Math.min(maxUrls, urlsToProcess.length)} URLs`);
-    
-    const results = [];
+      
+      const results = [];
     const maxConcurrent = 3; // Process 3 URLs at once
     
     // Process URLs in batches for parallel execution
@@ -131,10 +135,12 @@ async function main() {
     const qualified = results.filter(r => r.status === 'QUALIFIED');
     const rejected = results.filter(r => r.status === 'REJECTED');
     const errors = results.filter(r => r.status === 'ERROR');
+    const needsOptInSearch = results.filter(r => r.status === 'NEEDS_OPT_IN_SEARCH');
     
     console.log(`✅ Qualified: ${qualified.length}`);
     console.log(`❌ Rejected: ${rejected.length}`);
     console.log(`⚠️ Errors: ${errors.length}`);
+    console.log(`🔍 Need Opt-in Search: ${needsOptInSearch.length}`);
     
     if (qualified.length > 0) {
       console.log('\n🎯 QUALIFIED LEADS:');
@@ -152,6 +158,17 @@ async function main() {
       console.log('\n🚫 REJECTED LEADS:');
       rejected.forEach(r => {
         console.log(`   • ${r.url} - ${r.rejectionReason}`);
+      });
+    }
+    
+    if (needsOptInSearch.length > 0) {
+      console.log('\n🔍 LEADS NEEDING OPT-IN SEARCH:');
+      needsOptInSearch.forEach(r => {
+        console.log(`   • ${r.url}`);
+        console.log(`     Business: ${r.businessType}`);
+        console.log(`     Niche: ${r.niche || 'Unknown'}`);
+        console.log(`     Lead Magnet: ${r.leadMagnet?.title || 'Unknown'}`);
+        console.log(`     Opt-in Issue: ${r.optInAttempt?.reason || r.optInError || 'Unknown'}`);
       });
     }
 
@@ -220,8 +237,8 @@ async function analyzeAndQualifyLead(page, url) {
     
     if (!leadMagnetAnalysis.hasValuableLeadMagnet) {
       console.log('❌ No valuable lead magnet - rejecting');
-      return { 
-        url, 
+      return {
+        url,
         status: 'REJECTED', 
         rejectionReason: `No valuable lead magnet: ${leadMagnetAnalysis.reason}`,
         businessType: businessAnalysis.businessType,
@@ -230,6 +247,50 @@ async function analyzeAndQualifyLead(page, url) {
     }
     
     console.log(`✅ Valuable lead magnet found: ${leadMagnetAnalysis.title}`);
+    
+    // Step 3.5: Try to opt-in to the list
+    console.log('📧 Attempting to opt-in to the list...');
+    try {
+      const processor = new robustFormProcessor();
+      await processor.initialize();
+      
+      const optInResult = await processor.processSite(url, 'bill.oscar@gmail.com', 'Bill', 'Oscar');
+      
+      if (optInResult && optInResult.success) {
+        console.log(`✅ Successfully opted in! Email: ${optInResult.email || 'bill.oscar@gmail.com'}`);
+        await processor.close();
+        // Continue with qualification
+      } else {
+        console.log(`⚠️ Could not opt-in: ${optInResult?.reason || 'Unknown error'}`);
+        await processor.close();
+        // Mark as needs opt-in search
+        return {
+          url,
+          status: 'NEEDS_OPT_IN_SEARCH',
+          businessType: businessAnalysis.businessType,
+          leadMagnet: leadMagnetAnalysis,
+          qualificationReason: 'Qualified but needs opt-in search',
+          niche: businessAnalysis.niche,
+          timestamp: new Date().toISOString(),
+          optInUrl: leadMagnetAnalysis.optInUrl || null,
+          optInAttempt: optInResult
+        };
+      }
+    } catch (optInError) {
+      console.log(`❌ Opt-in attempt failed: ${optInError.message}`);
+      // Mark as needs opt-in search
+      return {
+        url,
+        status: 'NEEDS_OPT_IN_SEARCH',
+        businessType: businessAnalysis.businessType,
+        leadMagnet: leadMagnetAnalysis,
+        qualificationReason: 'Qualified but opt-in failed',
+        niche: businessAnalysis.niche,
+        timestamp: new Date().toISOString(),
+        optInUrl: leadMagnetAnalysis.optInUrl || null,
+        optInError: optInError.message
+      };
+    }
     
     // Step 4: Final qualification check
     console.log('🔍 Final qualification check...');
@@ -361,7 +422,7 @@ Focus on whether they teach, coach, mentor, consult, or sell educational content
     const isTarget = /(course|coaching|coach|workshop|training|masterclass|newsletter|subscribe|mentor|consultant|instructor|facilitator)/.test(lowered);
     const hasNiche = /(business|marketing|entrepreneur|productivity|fitness|wellness|mindfulness|education|consulting)/.test(lowered);
     
-    return { 
+            return {
       isTargetNiche: isTarget && hasNiche, 
       businessType: 'Heuristic (AI failed)', 
       niche: 'Unknown',
@@ -937,6 +998,19 @@ async function saveResultsToFile(results) {
       const header = 'Original URL\tOpt-in Found At URL\tBusiness Type\tNiche\tLead Magnet Title\n';
       fs.writeFileSync('qualified-leads.txt', header + qualifiedContent);
       console.log(`💾 Saved ${qualifiedLeads.length} qualified leads to qualified-leads.txt`);
+    }
+    
+    // Save leads that need opt-in search
+    const needsOptInSearch = results.filter(r => r.status === 'NEEDS_OPT_IN_SEARCH');
+    if (needsOptInSearch.length > 0) {
+      const needsOptInContent = needsOptInSearch.map(lead => 
+        `${lead.url}\t${lead.optInUrl || ''}\t${lead.businessType}\t${lead.niche || 'Unknown'}\t${lead.leadMagnet?.title || 'Unknown'}\t${lead.optInAttempt?.reason || lead.optInError || 'N/A'}\t${lead.optInAttempt?.email || 'N/A'}`
+      ).join('\n');
+      
+      // Write header
+      const header = 'Original URL\tOpt-in Found At URL\tBusiness Type\tNiche\tLead Magnet Title\tOpt-in Issue\tAttempted Email\n';
+      fs.writeFileSync('failed-opt-ins.txt', header + needsOptInContent);
+      console.log(`💾 Saved ${needsOptInSearch.length} leads that need opt-in search to failed-opt-ins.txt`);
     }
     
   } catch (error) {

@@ -1,0 +1,41 @@
+{
+  "timestamp": "2025-09-14T21:43:53.191Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Online Coach & Mentor for Coaches/Consultants",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How to Become a $20k/mo Coach (Copy This Formula)",
+        "description": "⏰ Now Booking For October — Only 1 Spot Left. Apply If You Want It.",
+        "reason": "Has lead magnet: The website has a clear call-to-action button titled \"Free PDF",
+        "leadMagnetType": "PDF guide (\"21 Ways To Find Potential Clients\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"21 Ways To Find Potential Clients\")\nREASON: The website has a clear call-to-action button titled \"Free PDF: 21 Ways To Find Potential Clients\" that leads to a Drip form submission page, which is a classic lead magnet format where valuable content is exchanged for email addresses. Additionally, there's another CTA button \"SUBSCRIBE FOR FREE\" that also leads to a form submission page, indicating multiple lead capture opportunities."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business Coaching (specifically for the coaching and consulting industry)",
+      "timestamp": "2025-09-14T21:43:53.180Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.gregfaxon.com/blog/20k-coach",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "581-472-9570",
+          "uk": "+447410221100",
+          "primary": "581-472-9570"
+        },
+        "success": false,
+        "status": "no_forms",
+        "message": "No email forms found",
+        "timestamp": "2025-09-14T21:43:20.215Z"
+      }
+    }
+  ]
+}

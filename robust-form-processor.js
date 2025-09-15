@@ -265,10 +265,46 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
         }
     }
 
-    async waitForPopupForm() {
+    async waitForPopupForm(originalUrl) {
         console.log(chalk.blue('   ⏳ Waiting for popup form to appear...'));
         
         try {
+            // First check if we were redirected to a new page
+            const currentUrl = this.page.url();
+            if (currentUrl !== originalUrl) {
+                console.log(chalk.green(`   🔄 Page redirected to: ${currentUrl}`));
+                console.log(chalk.blue('   🔍 Checking for forms on the new page...'));
+                
+                // Check for forms on the new page
+                const newPageForms = await this.page.evaluate(() => {
+                    const forms = document.querySelectorAll('form');
+                    const visibleForms = Array.from(forms).filter(form => {
+                        const style = window.getComputedStyle(form);
+                        return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+                    });
+                    return visibleForms.length;
+                });
+                
+                if (newPageForms > 0) {
+                    console.log(chalk.green(`   ✅ Found ${newPageForms} form(s) on redirected page!`));
+                    return true;
+                }
+                
+                // Check for input fields on the new page
+                const newPageInputs = await this.page.evaluate(() => {
+                    const inputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"]');
+                    const visibleInputs = Array.from(inputs).filter(input => {
+                        const style = window.getComputedStyle(input);
+                        return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0' && input.offsetParent !== null;
+                    });
+                    return visibleInputs.length;
+                });
+                
+                if (newPageInputs > 0) {
+                    console.log(chalk.green(`   ✅ Found ${newPageInputs} input field(s) on redirected page!`));
+                    return true;
+                }
+            }
             // Wait longer for popup to appear (up to 10 seconds)
             const popupSelectors = [
                 'form',
@@ -359,8 +395,8 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
                 const elements = document.querySelectorAll('*');
                 let popupCount = 0;
                 elements.forEach(el => {
-                    const className = el.className?.toLowerCase() || '';
-                    const id = el.id?.toLowerCase() || '';
+                    const className = (el.className && typeof el.className === 'string') ? el.className.toLowerCase() : '';
+                    const id = (el.id && typeof el.id === 'string') ? el.id.toLowerCase() : '';
                     if (className.includes('popup') || className.includes('modal') || 
                         id.includes('popup') || id.includes('modal') ||
                         className.includes('overlay') || className.includes('dialog')) {
@@ -1066,7 +1102,7 @@ Was the email opt-in successful based on form field disappearance or success mes
                     
                     if (buttonClicked) {
                         // Wait for popup form to appear
-                        const popupAppeared = await this.waitForPopupForm();
+                        const popupAppeared = await this.waitForPopupForm(url);
                         if (popupAppeared) {
                             console.log(chalk.green('   ✅ Popup form appeared after clicking button!'));
                             await this.page.waitForTimeout(1000); // Reduced wait time

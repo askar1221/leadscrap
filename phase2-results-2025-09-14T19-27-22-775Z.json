@@ -1,0 +1,27 @@
+{
+  "timestamp": "2025-09-14T19:27:22.775Z",
+  "totalAnalyzed": 3,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 3,
+  "results": [
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "ERROR",
+      "error": "Protocol error: Connection closed. Most likely the page has been closed.",
+      "timestamp": "2025-09-14T19:27:22.775Z"
+    },
+    {
+      "url": "https://luisazhou.com/blog/coaching-products/",
+      "status": "ERROR",
+      "error": "Protocol error: Connection closed. Most likely the page has been closed.",
+      "timestamp": "2025-09-14T19:27:22.679Z"
+    },
+    {
+      "url": "https://www.innerlifeskills.com/free-life-coaching-course/",
+      "status": "ERROR",
+      "error": "Protocol error: Connection closed. Most likely the page has been closed.",
+      "timestamp": "2025-09-14T19:27:22.679Z"
+    }
+  ]
+}
