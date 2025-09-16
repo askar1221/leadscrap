@@ -1,0 +1,14 @@
+intitle:"free blueprint" ("parenting coaching" OR "relationship coaching") inurl:download-blueprint filetype:pdf
+inurl:masterclass "free on-demand masterclass" ("confidence coaching" OR "stress management coaching") intitle:"watch now"
+site:*.co "free toolkit" ("productivity coaching" OR "time management coaching") inurl:get-toolkit
+"free discovery call" ("executive coaching" OR "leadership coaching") inurl:book-call intitle:"apply now"
+intitle:"free 5-day challenge" ("wellness coaching" OR "yoga coaching") inurl:join-challenge
+inurl:assessment "free personalized assessment" ("career coaching" OR "goal setting coaching") intitle:"get your results"
+site:*.me "free template library" ("copywriting coaching" OR "marketing coaching") inurl:access-templates
+"free strategy session" ("business coaching" OR "entrepreneurship") inurl:schedule-session filetype:html
+inurl:planner "free digital planner" ("life coaching" OR "personal development") intitle:"download your copy"
+site:*.com "free mini-workshop" ("mindset coaching" OR "spiritual coaching") inurl:register-workshop
+"free consultation call" ("financial coaching" OR "sales coaching") inurl:apply-now intitle:"book your spot"
+intitle:"free download pack" ("fitness coaching" OR "weight loss coaching") inurl:get-access filetype:zip
+inurl:training "free video series" ("online business" OR "course creation") intitle:"instant access"
+site:*.net "free interactive quiz" ("communication coaching" OR "team coaching") inurl:start-quiz

@@ -1,0 +1,20 @@
+intitle:"free strategy session" ("executive coaching" OR "sales coaching") inurl:book-now -inurl:blog
+inurl:download "free assessment" ("career coaching" OR "financial coaching") intitle:"get your free"
+site:*.com "free discovery call" ("parenting coaching" OR "relationship coaching") inurl:schedule
+intitle:"free planner" ("wellness coaching" OR "stress management") filetype:pdf inurl:download-now
+inurl:challenge "free 5-day challenge" ("fitness coaching" OR "yoga coaching") intitle:"join the challenge"
+"free blueprint" ("entrepreneurship" OR "online business") site:*.com inurl:get-blueprint
+intitle:"free toolkit" ("leadership coaching" OR "team coaching") inurl:toolkit-download
+site:*.coach "free consultation" ("confidence coaching" OR "goal setting") inurl:apply-now
+inurl:masterclass "free masterclass" ("marketing coaching" OR "copywriting") intitle:"reserve your spot"
+"free template" ("productivity coaching" OR "time management") filetype:zip inurl:instant-access
+intitle:"free resource library" ("health coaching" OR "nutrition coaching") inurl:signup-library
+inurl:webinar "free live webinar" ("business coaching" OR "mindset coaching") intitle:"register now"
+site:*.org "free workbook" ("spiritual coaching" OR "personal development") inurl:get-workbook
+"free checklist" ("communication coaching" OR "executive coaching") filetype:pdf inurl:download-checklist
+intitle:"free mini-course" ("course creation" OR "online business") inurl:enroll-free
+inurl:quiz "free personality quiz" ("life coaching" OR "career coaching") intitle:"take the quiz"
+site:*.io "free strategy guide" ("sales coaching" OR "marketing coaching") inurl:get-the-guide
+intitle:"free video training" ("weight loss coaching" OR "fitness coaching") inurl:access-training
+inurl:workshop "free interactive workshop" ("leadership" OR "team coaching") intitle:"save my seat"
+"free action plan" ("financial coaching" OR "entrepreneurship") filetype:pdf inurl:download-plan

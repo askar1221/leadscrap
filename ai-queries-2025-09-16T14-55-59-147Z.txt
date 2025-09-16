@@ -1,0 +1,20 @@
+intitle:"free blueprint" site:coach ("business coaching" OR "executive coaching") inurl:download
+"free strategy session" "leadership coaching" inurl:signup -inurl:blog
+site:*.com "free masterclass" ("productivity coaching" OR "time management coaching") filetype:pdf
+inurl:workshop "free training" ("mindset coaching" OR "confidence coaching") intitle:"join us"
+"free assessment" ("career coaching" OR "sales coaching") site:*.org inurl:optin
+intitle:"free toolkit" ("marketing coaching" OR "copywriting coaching") inurl:subscribe
+"free discovery call" ("entrepreneurship" OR "online business") site:coaching.com
+inurl:challenge "free course" ("fitness coaching" OR "wellness coaching") -site:facebook.com
+"free consultation" ("relationship coaching" OR "parenting coaching") filetype:pdf inurl:get
+site:*.com "free planner" ("financial coaching" OR "goal setting coaching") intitle:"download your"
+inurl:webinar "free workshop" ("health coaching" OR "nutrition coaching") inurl:access
+"free resource" ("spiritual coaching" OR "stress management coaching") intitle:"sign up" -inurl:articles
+intitle:"free workbook" ("communication coaching" OR "team coaching") inurl:join-now
+"free quiz" ("life coaching" OR "personal development") site:*.com inurl:lead-magnet
+inurl:template "free download" ("yoga coaching" OR "weight loss coaching") intitle:"get instant access"
+site:*.co "free checklist" ("course creation" OR "online business") inurl:subscribe-now
+"free guide" ("business coaching" OR "leadership coaching") filetype:pdf inurl:offer
+intitle:"free masterclass" ("productivity" OR "time management") inurl:webinar-signup
+"free training" ("mindset" OR "confidence") site:coach inurl:get-your
+inurl:blueprint "free download" ("marketing" OR "copywriting") intitle:"opt-in" -inurl:blog

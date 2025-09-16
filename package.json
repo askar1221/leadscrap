@@ -1,24 +1,34 @@
 {
-  "name": "email-opt-in-tool",
+  "name": "funnel-radar",
   "version": "1.0.0",
-  "description": "Automated email list opt-in tool with CAPTCHA bypass",
+  "description": "AI-powered lead discovery and opt-in automation system",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "search": "node search-ai.js",
+    "qualify": "node phase2.cjs",
+    "continuous": "node run-continuous-search.js",
+    "setup": "node setup-ai-search.js"
   },
   "dependencies": {
     "axios": "^1.12.2",
     "chalk": "^4.1.2",
     "dotenv": "^16.3.1",
     "playwright": "^1.55.0",
-    "puppeteer": "^21.11.0"
+    "puppeteer": "^21.11.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "google-search-results-nodejs": "^2.1.0"
   },
   "keywords": [
     "puppeteer",
-    "captcha",
     "automation",
-    "email"
+    "email",
+    "lead-generation",
+    "ai",
+    "coaching"
   ],
   "author": "",
   "license": "MIT"
