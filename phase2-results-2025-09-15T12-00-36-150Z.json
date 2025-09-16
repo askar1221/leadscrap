@@ -1,0 +1,27 @@
+{
+  "timestamp": "2025-09-15T12:00:36.150Z",
+  "totalAnalyzed": 3,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 3,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Navigating frame was detached",
+      "timestamp": "2025-09-15T12:00:30.136Z"
+    },
+    {
+      "url": "https://paveyourway.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T12:00:33.146Z"
+    },
+    {
+      "url": "https://buildonyoutube.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T12:00:36.150Z"
+    }
+  ]
+}

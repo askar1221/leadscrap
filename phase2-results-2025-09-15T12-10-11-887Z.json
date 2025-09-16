@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-09-15T12:10:11.887Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 1,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T12:10:11.879Z"
+    }
+  ]
+}

@@ -11,11 +11,13 @@ const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
 // Test mode configuration
 const TEST_MODE = {
-  enabled: true, // Enable test mode to test integration
-  maxSitesToTest: 1,
+  enabled: true, // Enable test mode to debug with one URL
+  maxSitesToTest: 3,
   showDetailedLogs: true,
   fixedTestUrls: [
-    'https://www.gregfaxon.com/blog/20k-coach'
+    'https://emilygoldyoga.com',
+    'https://www.gregfaxon.com/blog/20k-coach',
+    'https://ericpartaker.com'
   ]
 };
 
@@ -60,6 +62,7 @@ async function main() {
     // Launch browser with stable configuration
     browser = await puppeteer.launch({ 
       headless: true,
+      protocolTimeout: 120000, // 2 minutes
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -69,17 +72,17 @@ async function main() {
         '--no-first-run',
         '--disable-background-timer-throttling',
         '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding'
+        '--disable-renderer-backgrounding',
+        '--max_old_space_size=4096'
       ]
     });
     console.log('✅ Browser launched successfully');
 
-    const page = await browser.newPage();
-    console.log('✅ Page created successfully');
-
     // Set reasonable timeouts
-    page.setDefaultTimeout(30000);
-    page.setDefaultNavigationTimeout(30000);
+    const page = await browser.newPage();
+    page.setDefaultTimeout(60000);
+    page.setDefaultNavigationTimeout(60000);
+    console.log('✅ Page created successfully');
 
     // Process URLs from leads.txt or test URLs
     const urlsToProcess = readLeadsFromFile();
@@ -88,45 +91,51 @@ async function main() {
     console.log(`🔍 Processing ${Math.min(maxUrls, urlsToProcess.length)} URLs`);
       
       const results = [];
-    const maxConcurrent = 3; // Process 3 URLs at once
+    const maxConcurrent = 1; // Process 1 URL at a time to avoid browser issues
+    const processedDomains = new Set(); // Track domains we've already opted into
     
-    // Process URLs in batches for parallel execution
-    for (let i = 0; i < Math.min(maxUrls, urlsToProcess.length); i += maxConcurrent) {
-      const batch = urlsToProcess.slice(i, i + maxConcurrent);
-      console.log(`\n🚀 Processing batch ${Math.floor(i/maxConcurrent) + 1}: ${batch.length} URLs in parallel`);
+    // Process URLs sequentially to avoid browser issues
+    for (let i = 0; i < Math.min(maxUrls, urlsToProcess.length); i++) {
+      const url = urlsToProcess[i];
+      console.log(`\n--- Processing (${i + 1}/${Math.min(maxUrls, urlsToProcess.length)}): ${url} ---`);
       
-      const batchPromises = batch.map(async (url, batchIndex) => {
-        const globalIndex = i + batchIndex;
-        console.log(`\n--- Processing (${globalIndex + 1}/${Math.min(maxUrls, urlsToProcess.length)}): ${url} ---`);
+      try {
+        // Extract domain from URL
+        const domain = new URL(url).hostname;
         
-        try {
-          // Create a new page for each URL to avoid conflicts
-          const newPage = await browser.newPage();
-          const result = await analyzeAndQualifyLead(newPage, url);
-          await newPage.close();
-          return result;
-        } catch (error) {
-          console.error(`❌ Error processing ${url}:`, error.message);
-          return { 
+        // Skip if we've already processed this domain
+        if (processedDomains.has(domain)) {
+          console.log(`⏭️  Skipping ${url} - domain ${domain} already processed`);
+          results.push({ 
             url, 
-            status: 'ERROR', 
-            error: error.message,
+            status: 'SKIPPED', 
+            reason: `Domain ${domain} already processed`,
             timestamp: new Date().toISOString()
-          };
+          });
+          continue;
         }
-      });
-      
-      // Wait for batch to complete
-      const batchResults = await Promise.all(batchPromises);
-      results.push(...batchResults);
-      
-      // Save results after each batch
-      await saveResultsToFile(results);
-      
-      // Small delay between batches to be respectful
-      if (i + maxConcurrent < Math.min(maxUrls, urlsToProcess.length)) {
-        console.log('⏱️ Waiting 2 seconds before next batch...');
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Use the single page for processing
+        const result = await analyzeAndQualifyLead(page, url, processedDomains);
+          results.push(result);
+        
+        // Save results after each URL
+        await saveResultsToFile(results);
+        
+        // Small delay between URLs to be respectful
+        if (i < Math.min(maxUrls, urlsToProcess.length) - 1) {
+          console.log('⏱️ Waiting 3 seconds before next URL...');
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+        
+      } catch (error) {
+        console.error(`❌ Error processing ${url}:`, error.message);
+        results.push({ 
+          url, 
+          status: 'ERROR', 
+          error: error.message,
+          timestamp: new Date().toISOString()
+        });
       }
     }
     
@@ -136,11 +145,15 @@ async function main() {
     const rejected = results.filter(r => r.status === 'REJECTED');
     const errors = results.filter(r => r.status === 'ERROR');
     const needsOptInSearch = results.filter(r => r.status === 'NEEDS_OPT_IN_SEARCH');
+    const skipped = results.filter(r => r.status === 'SKIPPED');
+    const differentLanguage = results.filter(r => r.status === 'DIFFERENT_LANGUAGE');
     
     console.log(`✅ Qualified: ${qualified.length}`);
     console.log(`❌ Rejected: ${rejected.length}`);
     console.log(`⚠️ Errors: ${errors.length}`);
     console.log(`🔍 Need Opt-in Search: ${needsOptInSearch.length}`);
+    console.log(`⏭️ Skipped (duplicate domains): ${skipped.length}`);
+    console.log(`🌍 Different Language: ${differentLanguage.length}`);
     
     if (qualified.length > 0) {
       console.log('\n🎯 QUALIFIED LEADS:');
@@ -171,6 +184,15 @@ async function main() {
         console.log(`     Opt-in Issue: ${r.optInAttempt?.reason || r.optInError || 'Unknown'}`);
       });
     }
+    
+    if (differentLanguage.length > 0) {
+      console.log('\n🌍 DIFFERENT LANGUAGE LEADS:');
+      differentLanguage.forEach(r => {
+        console.log(`   • ${r.url}`);
+        console.log(`     Language: ${r.detectedLanguage || 'Unknown'}`);
+        console.log(`     Reason: ${r.rejectionReason}`);
+      });
+    }
 
   } catch (error) {
     console.error('❌ Fatal error:', error);
@@ -183,11 +205,11 @@ async function main() {
 }
 
 // Main lead analysis and qualification function
-async function analyzeAndQualifyLead(page, url) {
+async function analyzeAndQualifyLead(page, url, processedDomains) {
   try {
     console.log(`🌐 Analyzing ${url} for lead qualification...`);
     
-    // Navigate to site
+    // Navigate to site with simple wait condition
     await page.goto(url, { 
       waitUntil: 'domcontentloaded', 
       timeout: 30000 
@@ -195,10 +217,37 @@ async function analyzeAndQualifyLead(page, url) {
     console.log('✅ Page loaded');
 
     // Wait for page to stabilize
-    await waitMs(2000);
+    await waitMs(3000);
+    
+    // Step 0: Language detection
+    console.log('🌍 Detecting page language...');
+    const languageCheck = await detectLanguage(page);
+    
+    if (!languageCheck.isEnglish) {
+      console.log(`❌ Non-English content detected (${languageCheck.detectedLang}) - rejecting`);
+      return { 
+        url, 
+        status: 'DIFFERENT_LANGUAGE', 
+        rejectionReason: `Non-English content detected: ${languageCheck.detectedLang} (${languageCheck.source})`,
+        detectedLanguage: languageCheck.detectedLang,
+        timestamp: new Date().toISOString()
+      };
+    }
+    
+    console.log('✅ English content confirmed');
     
     // Step 1: DeepSeek AI analysis for business type and niche
     console.log('🧠 Analyzing business with DeepSeek AI...');
+    
+    // Check if page is still valid
+    try {
+      const pageTitle = await page.title();
+      console.log(`📄 Page title: ${pageTitle}`);
+    } catch (error) {
+      console.log(`❌ Page is not valid: ${error.message}`);
+      throw new Error(`Page is not valid: ${error.message}`);
+    }
+    
     const businessAnalysis = await analyzeBusinessWithDeepSeek(page);
     
     if (!businessAnalysis.isTargetNiche) {
@@ -259,6 +308,12 @@ async function analyzeAndQualifyLead(page, url) {
       if (optInResult && optInResult.success) {
         console.log(`✅ Successfully opted in! Email: ${optInResult.email || 'bill.oscar@gmail.com'}`);
         await processor.close();
+        
+        // Mark domain as processed
+        const domain = new URL(url).hostname;
+        processedDomains.add(domain);
+        console.log(`🏷️  Marked domain ${domain} as processed`);
+        
         // Continue with qualification
       } else {
         console.log(`⚠️ Could not opt-in: ${optInResult?.reason || 'Unknown error'}`);
@@ -1013,8 +1068,64 @@ async function saveResultsToFile(results) {
       console.log(`💾 Saved ${needsOptInSearch.length} leads that need opt-in search to failed-opt-ins.txt`);
     }
     
+    // Save different language leads
+    const differentLanguage = results.filter(r => r.status === 'DIFFERENT_LANGUAGE');
+    if (differentLanguage.length > 0) {
+      const differentLanguageContent = differentLanguage.map(lead => 
+        `${lead.url}\t${lead.detectedLanguage || 'Unknown'}\t${lead.rejectionReason || 'N/A'}`
+      ).join('\n');
+      
+      // Write header
+      const header = 'Original URL\tDetected Language\tRejection Reason\n';
+      fs.writeFileSync('different-language-leads.txt', header + differentLanguageContent);
+      console.log(`💾 Saved ${differentLanguage.length} different language leads to different-language-leads.txt`);
+    }
+    
   } catch (error) {
     console.error('❌ Failed to save results:', error.message);
+  }
+}
+
+// Language detection function
+async function detectLanguage(page) {
+  try {
+    const pageContent = await page.evaluate(() => {
+      return {
+        title: document.title || '',
+        bodyText: document.body.innerText || '',
+        htmlLang: document.documentElement.lang || '',
+        metaLang: document.querySelector('meta[http-equiv="content-language"]')?.content || ''
+      };
+    });
+    
+    // Check HTML lang attribute first
+    if (pageContent.htmlLang && !pageContent.htmlLang.startsWith('en')) {
+      return { isEnglish: false, detectedLang: pageContent.htmlLang, source: 'html-lang' };
+    }
+    
+    // Check meta content-language
+    if (pageContent.metaLang && !pageContent.metaLang.startsWith('en')) {
+      return { isEnglish: false, detectedLang: pageContent.metaLang, source: 'meta-lang' };
+    }
+    
+    // Simple English detection based on common words
+    const text = (pageContent.title + ' ' + pageContent.bodyText).toLowerCase();
+    const englishWords = ['the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'is', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'about', 'contact', 'email', 'phone', 'free', 'download', 'subscribe', 'newsletter'];
+    const nonEnglishWords = ['le', 'la', 'les', 'de', 'du', 'des', 'et', 'ou', 'mais', 'dans', 'sur', 'à', 'pour', 'avec', 'par', 'est', 'sont', 'était', 'étaient', 'être', 'été', 'avoir', 'a', 'eu', 'faire', 'fait', 'sera', 'serait', 'pourrait', 'devrait', 'peut', 'pourrait', 'sur', 'contact', 'email', 'téléphone', 'gratuit', 'télécharger', 's\'abonner', 'newsletter'];
+    
+    const englishCount = englishWords.filter(word => text.includes(word)).length;
+    const nonEnglishCount = nonEnglishWords.filter(word => text.includes(word)).length;
+    
+    // If more non-English words than English, consider it non-English
+    if (nonEnglishCount > englishCount && nonEnglishCount > 5) {
+      return { isEnglish: false, detectedLang: 'non-english', source: 'content-analysis' };
+    }
+    
+    return { isEnglish: true, detectedLang: 'en', source: 'content-analysis' };
+    
+  } catch (error) {
+    console.log(`⚠️ Language detection failed: ${error.message}`);
+    return { isEnglish: true, detectedLang: 'unknown', source: 'fallback' };
   }
 }
 

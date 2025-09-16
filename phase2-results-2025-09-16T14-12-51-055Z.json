@@ -1,0 +1,58 @@
+{
+  "timestamp": "2025-09-16T14:12:51.055Z",
+  "totalAnalyzed": 2,
+  "qualified": 1,
+  "rejected": 0,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://emilygoldyoga.com",
+      "status": "QUALIFIED",
+      "businessType": "Online Coach / Course Creator / Mentor",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "Yoga Therapy and Coaching",
+        "description": "Sign up with your email address to be the first to know about upcoming events and exciting new offers",
+        "reason": "Has lead magnet: The website has multiple clear CTA buttons offering specific, valuable free resources (\"Free guide to Matrescence,\" \"Free Masterclass – It Isn’t Just You,\" and \"Summer Survival Guide\") in exchange for email sign-ups. These are classic lead magnets designed to capture emails by providing immediate value to visitors. While the main newsletter signup form only mentions \"upcoming events and offers,\" the presence of these specific downloadable guides and masterclasses confirms the use of lead magnets.",
+        "leadMagnetType": "Free guide to Matrescence, Free Masterclass, Summer Survival Guide",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Free guide to Matrescence, Free Masterclass, Summer Survival Guide\nREASON: The website has multiple clear CTA buttons offering specific, valuable free resources (\"Free guide to Matrescence,\" \"Free Masterclass – It Isn’t Just You,\" and \"Summer Survival Guide\") in exchange for email sign-ups. These are classic lead magnets designed to capture emails by providing immediate value to visitors. While the main newsletter signup form only mentions \"upcoming events and offers,\" the presence of these specific downloadable guides and masterclasses confirms the use of lead magnets."
+      },
+      "qualificationReason": "Accepted: Emily Gold is a legitimate online coach/course creator in the Health & Wellness niche. She offers multiple, relevant lead magnets (Free guide to Matrescence, Free Masterclass, Summer Survival Guide) which are designed to capture email addresses from her target audience of mothers. This aligns perfectly with the profile of a qualified lead who uses content marketing to build an email list for her coaching and course business.",
+      "niche": "Health & Wellness (specifically maternal and women's health, yoga therapy, and motherhood support)",
+      "timestamp": "2025-09-16T14:11:26.975Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Online Coach & Mentor",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How to Become a $20k/mo Coach (Copy This Formula)",
+        "description": "⏰ Now Booking For October — Only 1 Spot Left. Apply If You Want It.",
+        "reason": "Has lead magnet: While there is no visible opt-in form on the main page, clicking the \"Free PDF",
+        "leadMagnetType": "PDF guide (\"21 Ways To Find Potential Clients\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"21 Ways To Find Potential Clients\")\nREASON: While there is no visible opt-in form on the main page, clicking the \"Free PDF: 21 Ways To Find Potential Clients\" CTA button leads to a Drip form submission page, which is a classic lead magnet capture mechanism. The button text clearly indicates they're offering a valuable resource (a PDF guide) in exchange for contact information."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business Coaching (specifically for other coaches and consultants)",
+      "timestamp": "2025-09-16T14:12:51.055Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.gregfaxon.com/blog/20k-coach",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "580-800-8447",
+          "uk": "+447410221100",
+          "primary": "580-800-8447"
+        },
+        "success": false,
+        "status": "fill_failed",
+        "message": "Could not fill form",
+        "timestamp": "2025-09-16T14:12:10.837Z"
+      }
+    }
+  ]
+}

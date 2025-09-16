@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-09-16T14:03:15.654Z",
+  "totalAnalyzed": 2,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Online Coach & Mentor",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How to Become a $20k/mo Coach (Copy This Formula)",
+        "description": "⏰ Now Booking For October — Only 1 Spot Left. Apply If You Want It.",
+        "reason": "Has lead magnet: While there is no visible opt-in form on the main page, clicking the \"Free PDF",
+        "leadMagnetType": "PDF guide (\"21 Ways To Find Potential Clients\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"21 Ways To Find Potential Clients\")\nREASON: While there is no visible opt-in form on the main page, clicking the \"Free PDF: 21 Ways To Find Potential Clients\" CTA button leads to a Drip form submission page, indicating this PDF is offered in exchange for email contact information. This qualifies as a lead magnet."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business Coaching (specifically for other coaches and consultants)",
+      "timestamp": "2025-09-16T14:02:55.285Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.gregfaxon.com/blog/20k-coach",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "749-292-1048",
+          "uk": "+447410221100",
+          "primary": "749-292-1048"
+        },
+        "success": false,
+        "status": "fill_failed",
+        "message": "Could not fill form",
+        "timestamp": "2025-09-16T14:02:13.123Z"
+      }
+    },
+    {
+      "url": "https://www.vincent-h-coaching.fr/",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content describes a software platform with features like \"Sales Funnels,\" \"Email Marketing,\" \"Website Builder,\" and \"Online Courses Builder.\" It offers \"Pricing\" tiers and has an affiliate program, which is characteristic of a SaaS business. While its customers are likely coaches and course creators, the company itself is a tool provider, not a direct coach, mentor, or creator of its own informational content.",
+      "businessType": "Software as a Service (SaaS) Provider",
+      "timestamp": "2025-09-16T14:03:15.654Z"
+    }
+  ]
+}

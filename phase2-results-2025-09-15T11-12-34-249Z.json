@@ -1,0 +1,27 @@
+{
+  "timestamp": "2025-09-15T11:12:34.249Z",
+  "totalAnalyzed": 3,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 3,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Protocol error: Connection closed. Most likely the page has been closed.",
+      "timestamp": "2025-09-15T11:12:26.346Z"
+    },
+    {
+      "url": "https://paveyourway.com",
+      "status": "ERROR",
+      "error": "Protocol error: Connection closed. Most likely the page has been closed.",
+      "timestamp": "2025-09-15T11:12:34.248Z"
+    },
+    {
+      "url": "https://buildonyoutube.com",
+      "status": "ERROR",
+      "error": "Protocol error: Connection closed. Most likely the page has been closed.",
+      "timestamp": "2025-09-15T11:12:24.897Z"
+    }
+  ]
+}

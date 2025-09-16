@@ -1,0 +1,33 @@
+{
+  "timestamp": "2025-09-15T11:49:19.514Z",
+  "totalAnalyzed": 4,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 4,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:49:10.498Z"
+    },
+    {
+      "url": "https://paveyourway.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:49:13.508Z"
+    },
+    {
+      "url": "https://buildonyoutube.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:49:16.511Z"
+    },
+    {
+      "url": "https://mywifequitherjob.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:49:19.514Z"
+    }
+  ]
+}

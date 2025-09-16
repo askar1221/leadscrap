@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-09-15T11:49:13.508Z",
+  "totalAnalyzed": 2,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 2,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:49:10.498Z"
+    },
+    {
+      "url": "https://paveyourway.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:49:13.508Z"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-09-16T13:37:27.514Z",
+  "totalAnalyzed": 2,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.gregfaxon.com/blog/20k-coach",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Online Coach & Mentor for Coaches",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "How to Become a $20k/mo Coach (Copy This Formula)",
+        "description": "⏰ Now Booking For October — Only 1 Spot Left. Apply If You Want It.",
+        "reason": "Has lead magnet: While there is no visible opt-in form on the main page, clicking the \"Free PDF",
+        "leadMagnetType": "PDF guide (\"21 Ways To Find Potential Clients\")",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (\"21 Ways To Find Potential Clients\")\nREASON: While there is no visible opt-in form on the main page, clicking the \"Free PDF: 21 Ways To Find Potential Clients\" button leads to a Drip form submission page, which is a classic lead magnet exchange for email addresses. The website uses a button-triggered opt-in rather than an inline form."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business Coaching (specifically for other coaches and consultants)",
+      "timestamp": "2025-09-16T13:37:08.535Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.gregfaxon.com/blog/20k-coach",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "365-399-1084",
+          "uk": "+447410221100",
+          "primary": "365-399-1084"
+        },
+        "success": false,
+        "status": "fill_failed",
+        "message": "Could not fill form",
+        "timestamp": "2025-09-16T13:36:28.447Z"
+      }
+    },
+    {
+      "url": "https://www.vincent-h-coaching.fr/",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content explicitly lists the platform's features",
+      "businessType": "Software as a Service (SaaS) Provider",
+      "timestamp": "2025-09-16T13:37:27.514Z"
+    }
+  ]
+}

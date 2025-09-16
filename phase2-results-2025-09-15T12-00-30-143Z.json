@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-09-15T12:00:30.143Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 1,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Navigating frame was detached",
+      "timestamp": "2025-09-15T12:00:30.136Z"
+    }
+  ]
+}

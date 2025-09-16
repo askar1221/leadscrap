@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-09-15T11:23:36.314Z",
+  "totalAnalyzed": 2,
+  "qualified": 0,
+  "rejected": 0,
+  "errors": 2,
+  "results": [
+    {
+      "url": "https://ninetyfourmarketing.com",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-15T11:21:34.293Z"
+    },
+    {
+      "url": "https://paveyourway.com",
+      "status": "ERROR",
+      "error": "Target.createTarget timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.",
+      "timestamp": "2025-09-15T11:23:36.312Z"
+    }
+  ]
+}
