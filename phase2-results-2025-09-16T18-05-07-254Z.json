@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-09-16T18:05:07.254Z",
+  "totalAnalyzed": 2,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website's primary function is to sell digital products (Coaching Welcome Packet for $47, Coaching Tools & Exercises Megapack for $295) while using free tools as lead magnets. They are not directly coaching clients themselves but are creating educational content and business resources for other coaches. The meta description emphasizes \"save you time, money and effort,\" indicating they provide tools rather than deliver coaching services directly. Their target audience is clearly other coaching professionals looking for \"brandable and done-for-you\" resources to grow their businesses.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T18:03:07.477Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple clear lead magnets. The primary offering on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF,\" which is offered for free in exchange for agreeing to receive their newsletter. Furthermore, the CTA button list shows another specific lead magnet",
+        "leadMagnetType": "PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various other free coaching tools, forms, and resources.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various other free coaching tools, forms, and resources.\nREASON: The website has multiple clear lead magnets. The primary offering on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF,\" which is offered for free in exchange for agreeing to receive their newsletter. Furthermore, the CTA button list shows another specific lead magnet: \"Free 549 Coaching Questions eBook,\" which links to a newsletter sign-up page. The presence of multiple \"Free Resources\" CTAs and a newsletter opt-in form at the bottom of the page confirms the site uses a lead generation strategy."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T18:05:07.254Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "282-228-1439",
+          "uk": "+447410221100",
+          "primary": "282-228-1439"
+        },
+        "success": false,
+        "status": "failed",
+        "message": "AI detected no form changes or error messages",
+        "timestamp": "2025-09-16T18:03:55.414Z"
+      }
+    }
+  ]
+}

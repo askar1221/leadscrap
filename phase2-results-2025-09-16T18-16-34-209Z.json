@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-09-16T18:16:34.209Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website primarily offers free and paid digital products (templates, forms, worksheets) rather than direct coaching services. The headings emphasize \"Ready-to-use,\" \"Templates,\" and \"Brandable\" tools. They have clear product listings with prices ($47.00, $295.00) and \"ADD TO CART\" buttons. The meta description focuses on saving coaches \"time, money and effort\" rather than offering coaching outcomes. While they serve the coaching industry, they do so as product creators rather than service providers.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T18:16:34.201Z"
+    }
+  ]
+}

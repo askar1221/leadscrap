@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-09-16T17:58:24.353Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website primarily offers downloadable products (templates, worksheets, forms) for purchase, with free tools acting as lead magnets. They are not providing direct coaching, mentoring, or consulting services to end-clients, but rather creating educational content and business resources for other coaches. The presence of a shopping cart with paid products ($47 Welcome Packet, $295 Megapack) clearly identifies them as an information product business serving the coaching industry.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T17:58:24.347Z"
+    }
+  ]
+}

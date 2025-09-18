@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-09-17T17:43:15.041Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website's primary function is not to provide direct coaching services but to sell educational and administrative products (e.g., \"COACHING TOOLS & EXERCISES MEGAPACK! - $295.00\"). While they offer many free resources as lead magnets, their core business model is creating and selling information products (templates, forms, worksheets) to other coaching professionals. The meta description, headings, and product listings all focus on providing tools \"to save you time, money and effort\" rather than offering direct coaching services.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-17T17:43:15.034Z"
+    }
+  ]
+}

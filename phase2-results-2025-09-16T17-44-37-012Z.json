@@ -1,0 +1,163 @@
+{
+  "timestamp": "2025-09-16T17:44:37.012Z",
+  "totalAnalyzed": 21,
+  "qualified": 0,
+  "rejected": 2,
+  "errors": 18,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching, mentoring, or consulting services to end-clients. Instead, it creates educational and administrative content (worksheets, forms, templates) that it sells to other coaches. The presence of a product catalog, shopping cart functionality (\"ADD TO CART $47.00\", \"ADD TO CART $295.00\"), and terms like \"brandable,\" \"done-for-you,\" and \"save you time\" clearly indicate an information product business model. Their primary customer is not an individual seeking personal improvement but rather a coach seeking tools to run their business more effectively.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T17:41:19.289Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple clear lead magnets. The primary one on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF\" which is offered for free in exchange for an email, as indicated by the text",
+        "leadMagnetType": "PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various other free coaching tools, forms, and templates.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various other free coaching tools, forms, and templates.\nREASON: The website has multiple clear lead magnets. The primary one on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF\" which is offered for free in exchange for an email, as indicated by the text: \"By downloading this free coaching tool you agree to our licensing terms and consent to receive our newsletter, marketing and other communications...\". Furthermore, the CTA button list includes a direct link to a newsletter sign-up page offering a \"Free 549 Coaching Questions eBook\". The presence of an opt-in form on the page for the newsletter is another clear indicator of a lead generation strategy."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T17:43:18.931Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "711-613-9653",
+          "uk": "+447410221100",
+          "primary": "711-613-9653"
+        },
+        "success": false,
+        "status": "failed",
+        "message": "AI detected no form changes or error messages",
+        "timestamp": "2025-09-16T17:42:07.535Z"
+      }
+    },
+    {
+      "url": "https://practice.do/blog/free-coaching-assessment-tools-level-up-your-business",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website content is primarily a blog article offering free resources (\"7 Free Coaching Assessment Tools\") to coaches. The headings and body text repeatedly promote their own software product with calls-to-action like \"Try for free,\" \"Simple client management designed for teams,\" and \"Free form templates from Practice.\" They are not directly providing coaching, mentoring, or consulting services themselves. Instead, they are creating educational content (articles, guides) to attract their true customer base",
+      "businessType": "Course Creator / Software as a Service (SaaS)",
+      "timestamp": "2025-09-16T17:43:42.306Z"
+    },
+    {
+      "url": "https://www.victoriascottfitness.com/free-recipes-book",
+      "status": "ERROR",
+      "error": "Navigating frame was detached",
+      "timestamp": "2025-09-16T17:43:45.967Z"
+    },
+    {
+      "url": "https://exercisecoach.com/nutrition/whole-food-recipes/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:43:48.968Z"
+    },
+    {
+      "url": "https://www.hexis.live/blog/fuel-your-performance-free-recipe-e-book",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:43:51.971Z"
+    },
+    {
+      "url": "https://www.vicesfitness.com/free-recipe-e-book",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:43:54.973Z"
+    },
+    {
+      "url": "https://coachjvb.com/guilt-free-recipes/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:43:57.976Z"
+    },
+    {
+      "url": "https://fieldoffitness.com/field-fitness-recipe-book/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:00.978Z"
+    },
+    {
+      "url": "https://fitin42.com/free-recipe-book/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:03.981Z"
+    },
+    {
+      "url": "https://www.healthcoachesacademy.com/free-health-coach-webinars",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:06.985Z"
+    },
+    {
+      "url": "https://www.catalystcoachinginstitute.com/free-webinar/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:09.988Z"
+    },
+    {
+      "url": "https://realbalance.com/monthly-webinar",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:12.991Z"
+    },
+    {
+      "url": "https://www.wellcollegeglobal.com/free-coaching-webinar-series.html",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:15.993Z"
+    },
+    {
+      "url": "https://www.healthcoachinstitute.com/events/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:18.995Z"
+    },
+    {
+      "url": "https://www.primalhealthcoach.com/workshops/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:21.997Z"
+    },
+    {
+      "url": "https://www.nutritionaltherapy.com/webinars/phwc",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:25.000Z"
+    },
+    {
+      "url": "https://www.integrativenutrition.com/events",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:28.004Z"
+    },
+    {
+      "url": "https://theproductivityproject.com.au/cycle",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:31.007Z"
+    },
+    {
+      "url": "https://www.cultivatedmanagement.com/gain-clarity-at-work-free-cheat-sheet-to-identify-priorities-solve-problems-boost-team-productivity/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:34.010Z"
+    },
+    {
+      "url": "https://swipefile.com/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:44:37.012Z"
+    }
+  ]
+}

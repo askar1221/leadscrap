@@ -2,7 +2,7 @@ const puppeteer = require('puppeteer');
 const axios = require('axios');
 const path = require('path');
 const fs = require('fs');
-const robustFormProcessor = require('./robust-form-processor.js');
+const robustFormProcessor = require('./robust-form-processor.cjs');
 require('dotenv').config();
 
 // Configuration
@@ -11,8 +11,8 @@ const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
 
 // Test mode configuration
 const TEST_MODE = {
-  enabled: true, // Enable test mode to debug with one URL
-  maxSitesToTest: 3,
+  enabled: false, // Disable test mode to process leads.txt
+  maxSitesToTest: 10, // Process first 10 leads for testing
   showDetailedLogs: true,
   fixedTestUrls: [
     'https://emilygoldyoga.com',
@@ -62,7 +62,6 @@ async function main() {
     // Launch browser with stable configuration
     browser = await puppeteer.launch({ 
       headless: true,
-      protocolTimeout: 120000, // 2 minutes
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -72,16 +71,15 @@ async function main() {
         '--no-first-run',
         '--disable-background-timer-throttling',
         '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding',
-        '--max_old_space_size=4096'
+        '--disable-renderer-backgrounding'
       ]
     });
     console.log('✅ Browser launched successfully');
 
     // Set reasonable timeouts
     const page = await browser.newPage();
-    page.setDefaultTimeout(60000);
-    page.setDefaultNavigationTimeout(60000);
+    page.setDefaultTimeout(30000);
+    page.setDefaultNavigationTimeout(30000);
     console.log('✅ Page created successfully');
 
     // Process URLs from leads.txt or test URLs
@@ -100,6 +98,15 @@ async function main() {
       console.log(`\n--- Processing (${i + 1}/${Math.min(maxUrls, urlsToProcess.length)}): ${url} ---`);
       
       try {
+        // Create a new page for each URL to prevent "Requesting main frame too early" error
+        let currentPage = page;
+        if (i > 0) {
+          console.log('🔄 Creating new page to avoid browser issues...');
+          currentPage = await browser.newPage();
+          currentPage.setDefaultTimeout(30000);
+          currentPage.setDefaultNavigationTimeout(30000);
+        }
+        
         // Extract domain from URL
         const domain = new URL(url).hostname;
         
@@ -116,11 +123,16 @@ async function main() {
         }
         
         // Use the single page for processing
-        const result = await analyzeAndQualifyLead(page, url, processedDomains);
+        const result = await analyzeAndQualifyLead(currentPage, url, processedDomains);
           results.push(result);
         
         // Save results after each URL
         await saveResultsToFile(results);
+        
+        // Close extra pages to prevent memory issues
+        if (i > 0 && currentPage !== page) {
+          await currentPage.close();
+        }
         
         // Small delay between URLs to be respectful
         if (i < Math.min(maxUrls, urlsToProcess.length) - 1) {
@@ -136,6 +148,15 @@ async function main() {
           error: error.message,
           timestamp: new Date().toISOString()
         });
+        
+        // Close extra pages even on error
+        if (i > 0 && currentPage !== page) {
+          try {
+            await currentPage.close();
+          } catch (closeError) {
+            // Ignore close errors
+          }
+        }
       }
     }
     
@@ -209,12 +230,17 @@ async function analyzeAndQualifyLead(page, url, processedDomains) {
   try {
     console.log(`🌐 Analyzing ${url} for lead qualification...`);
     
-    // Navigate to site with simple wait condition
-    await page.goto(url, { 
-      waitUntil: 'domcontentloaded', 
-      timeout: 30000 
-    });
-    console.log('✅ Page loaded');
+    // Navigate to site with simple approach
+    try {
+      await page.goto(url, { 
+        waitUntil: 'domcontentloaded', 
+        timeout: 30000 
+      });
+      console.log('✅ Page loaded');
+    } catch (navError) {
+      console.log(`❌ Navigation failed: ${navError.message}`);
+      throw new Error(`Navigation failed: ${navError.message}`);
+    }
 
     // Wait for page to stabilize
     await waitMs(3000);

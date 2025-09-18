@@ -1,0 +1,55 @@
+{
+  "timestamp": "2025-09-16T19:44:31.543Z",
+  "totalAnalyzed": 3,
+  "qualified": 0,
+  "rejected": 2,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching services to end-clients. Instead, it provides educational and administrative products (templates, forms, exercises) for purchase. The primary revenue model is selling digital products like the \"Coaching Tools & Exercises Megapack!\" for $295 and the \"Coaching Welcome Packet\" for $47. They operate as a B2B (Business-to-Business) company, serving the coaching industry by providing the tools other coaches need to run their businesses, which is the core model of an info product business. The extensive list of free tools acts as a lead magnet to attract their true customers",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T19:42:18.236Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple clear lead magnets. The primary offering on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF,\" which is offered for free in exchange for agreeing to receive their newsletter. Furthermore, the CTA buttons list several other free resources, including a specific \"Free 549 Coaching Questions eBook\" which is directly linked to a newsletter sign-up page. The presence of an opt-in form on the page (under \"THE COACHING TOOLS NEWSLETTER\") and the licensing terms that require consent to receive marketing communications confirm this is a lead generation strategy.",
+        "leadMagnetType": "PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various free coaching tools, forms, and templates.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various free coaching tools, forms, and templates.\nREASON: The website has multiple clear lead magnets. The primary offering on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF,\" which is offered for free in exchange for agreeing to receive their newsletter. Furthermore, the CTA buttons list several other free resources, including a specific \"Free 549 Coaching Questions eBook\" which is directly linked to a newsletter sign-up page. The presence of an opt-in form on the page (under \"THE COACHING TOOLS NEWSLETTER\") and the licensing terms that require consent to receive marketing communications confirm this is a lead generation strategy."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T19:44:12.565Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "313-484-8827",
+          "uk": "+447410221100",
+          "primary": "313-484-8827"
+        },
+        "success": false,
+        "status": "failed",
+        "message": "AI detected no form changes or error messages",
+        "timestamp": "2025-09-16T19:43:00.989Z"
+      }
+    },
+    {
+      "url": "https://practice.do/blog/free-coaching-assessment-tools-level-up-your-business",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content is instructional (\"How to\" articles, lists of tools) aimed at teaching coaches how to improve their practice. The website promotes \"Simple client management designed for teams\" and \"Free form templates from Practice,\" indicating they are a SaaS company. The meta description, title, and body text are all written from the perspective of a resource provider for coaches, not a coach addressing their own clients. The business serves the coaching industry rather than being a coaching business itself.",
+      "businessType": "Course Creator / Software as a Service (SaaS)",
+      "timestamp": "2025-09-16T19:44:31.543Z"
+    }
+  ]
+}

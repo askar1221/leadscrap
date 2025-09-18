@@ -1,0 +1,55 @@
+{
+  "timestamp": "2025-09-16T18:14:11.071Z",
+  "totalAnalyzed": 3,
+  "qualified": 0,
+  "rejected": 2,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching, mentoring, or consulting services to end-clients. Instead, it functions as a digital storefront and resource hub that sells educational content and business tools (e.g., \"COACHING TOOLS & EXERCISES MEGAPACK! - $295.00\"). The primary offering is \"done-for-you\" products for coaches to use with their own clients, which is characteristic of an information product business. The meta description explicitly states the goal is to \"save you time, money and effort,\" positioning them as a supplier to the coaching industry, not a direct service provider.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T18:12:47.208Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple clear Call-to-Action buttons (e.g., \"GET THIS TOOL\", \"Free 549 Coaching Questions eBook\", \"Newsletter!\") that lead to pages where users must exchange their email address to receive the free, valuable content. The text on the page explicitly states",
+        "leadMagnetType": "PDF guide (Small Business Coaching Toolkit User Guide), and other free resources like eBooks, tools, and templates.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (Small Business Coaching Toolkit User Guide), and other free resources like eBooks, tools, and templates.\nREASON: The website has multiple clear Call-to-Action buttons (e.g., \"GET THIS TOOL\", \"Free 549 Coaching Questions eBook\", \"Newsletter!\") that lead to pages where users must exchange their email address to receive the free, valuable content. The text on the page explicitly states: \"By downloading this free coaching tool you agree to our licensing terms and consent to receive our newsletter, marketing and other communications...\", confirming an email-for-content exchange. While the primary form for the User Guide is not visible on this specific page, the \"GET THIS TOOL\" button links to a download process that will require an opt-in."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T18:13:48.975Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "194-138-7140",
+          "uk": "+447410221100",
+          "primary": "194-138-7140"
+        },
+        "success": false,
+        "status": "fill_failed",
+        "message": "Could not fill form",
+        "timestamp": "2025-09-16T18:13:31.842Z"
+      }
+    },
+    {
+      "url": "https://practice.do/blog/free-coaching-assessment-tools-level-up-your-business",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website content is a blog article designed to attract an audience of coaches by offering them free tools and techniques (\"7 Free Coaching Assessment Tools\"). The headings \"Simple client management designed for teams\" and \"Free form templates from Practice\" indicate they are selling software. The list of other articles (\"How to Find Coaching Clients on LinkedIn,\" \"How Much Does It Cost to Become a Life Coach?\") are all aimed at helping coaches improve their *business*, not their personal lives, confirming their customers are other coaches. They are not directly selling coaching, mentoring, or consulting services themselves; they are selling educational content (blog) as a lead magnet for their SaaS product.",
+      "businessType": "Course Creator / Software as a Service (SaaS)",
+      "timestamp": "2025-09-16T18:14:11.071Z"
+    }
+  ]
+}

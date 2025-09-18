@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-09-16T18:03:07.484Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website's primary function is to sell digital products (Coaching Welcome Packet for $47, Coaching Tools & Exercises Megapack for $295) while using free tools as lead magnets. They are not directly coaching clients themselves but are creating educational content and business resources for other coaches. The meta description emphasizes \"save you time, money and effort,\" indicating they provide tools rather than deliver coaching services directly. Their target audience is clearly other coaching professionals looking for \"brandable and done-for-you\" resources to grow their businesses.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T18:03:07.477Z"
+    }
+  ]
+}

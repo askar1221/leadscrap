@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-09-16T18:24:18.382Z",
+  "totalAnalyzed": 2,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching services to end-clients. Instead, it provides educational and administrative content (templates, forms, exercises) for purchase. The primary revenue model is selling digital products (\"COACHING WELCOME PACKET - $47.00\", \"COACHING TOOLS & EXERCISES MEGAPACK! - $295.00\") to other coaching professionals, which is characteristic of an info product business. The free resources serve as a lead magnet to build an email list (\"Join over 45,000 Readers\") and funnel users toward paid products.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T18:23:16.141Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple prominent CTA buttons (e.g., \"Free 549 Coaching Questions eBook\", \"Free Toolkit USER GUIDES\", \"GET THIS TOOL\") that lead to pages where users must exchange their email to access the free, valuable resources. The presence of an opt-in form on the page itself for the newsletter further confirms the intent to capture leads. The text \"By downloading this free coaching tool you agree to our licensing terms and consent to receive our newsletter...\" explicitly states that providing an email is required to download the offered content.",
+        "leadMagnetType": "Multiple free resources including a PDF user guide, coaching tools, exercises, questions, admin forms, workshop resources, and an eBook.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Multiple free resources including a PDF user guide, coaching tools, exercises, questions, admin forms, workshop resources, and an eBook.\nREASON: The website has multiple prominent CTA buttons (e.g., \"Free 549 Coaching Questions eBook\", \"Free Toolkit USER GUIDES\", \"GET THIS TOOL\") that lead to pages where users must exchange their email to access the free, valuable resources. The presence of an opt-in form on the page itself for the newsletter further confirms the intent to capture leads. The text \"By downloading this free coaching tool you agree to our licensing terms and consent to receive our newsletter...\" explicitly states that providing an email is required to download the offered content."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T18:24:18.382Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "270-653-1985",
+          "uk": "+447410221100",
+          "primary": "270-653-1985"
+        },
+        "success": false,
+        "status": "fill_failed",
+        "message": "Could not fill form",
+        "timestamp": "2025-09-16T18:24:00.955Z"
+      }
+    }
+  ]
+}

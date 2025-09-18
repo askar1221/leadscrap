@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-09-18T04:41:11.691Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching, mentoring, or consulting services to end-clients. Instead, it operates as a digital product company that creates educational and administrative content (worksheets, forms, templates) for other coaching professionals to purchase and use. The primary revenue model is evident through the sale of products like the \"Coaching Welcome Packet\" ($47) and \"Coaching Tools & Exercises Megapack!\" ($295). The extensive catalog of free tools acts as a lead magnet to attract their target audience of coaches into their sales funnel.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-18T04:41:11.686Z"
+    }
+  ]
+}

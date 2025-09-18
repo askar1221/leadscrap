@@ -1,0 +1,58 @@
+{
+  "timestamp": "2025-09-16T18:01:15.776Z",
+  "totalAnalyzed": 6,
+  "qualified": 1,
+  "rejected": 2,
+  "errors": 3,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website primarily offers downloadable products (templates, worksheets, forms) for purchase, with free tools acting as lead magnets. They are not providing direct coaching, mentoring, or consulting services to end-clients, but rather creating educational content and business resources for other coaches. The presence of a shopping cart with paid products ($47 Welcome Packet, $295 Megapack) clearly identifies them as an information product business serving the coaching industry.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T17:58:24.347Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "QUALIFIED",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple clear lead magnets. The primary offering on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF,\" which is offered for free in exchange for agreeing to receive their newsletter. Furthermore, the CTA button list shows another specific lead magnet",
+        "leadMagnetType": "PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various other free coaching tools, forms, and templates.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: PDF guide (Small Business Coaching Toolkit User Guide), eBook (549 Coaching Questions eBook), and various other free coaching tools, forms, and templates.\nREASON: The website has multiple clear lead magnets. The primary offering on this page is the \"SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF,\" which is offered for free in exchange for agreeing to receive their newsletter. Furthermore, the CTA button list shows another specific lead magnet: \"Free 549 Coaching Questions eBook,\" which links directly to a newsletter sign-up page. The presence of multiple \"Free Resources\" CTAs and a newsletter opt-in form at the bottom of the page confirms the site uses a lead generation strategy."
+      },
+      "qualificationReason": "Accepted: This is a legitimate digital product business operated by a course creator. They serve a clear niche (coaching industry) and have multiple, relevant lead magnets (a PDF guide, an eBook, and various free tools/templates) designed to capture email leads from their target audience of professional coaches.",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T18:00:33.775Z",
+      "optInUrl": null
+    },
+    {
+      "url": "https://practice.do/blog/free-coaching-assessment-tools-level-up-your-business",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The content is primarily educational (blog articles, lists of tools and techniques) aimed at teaching coaches how to be better at their jobs. The website promotes \"free form templates,\" \"simple client management designed for teams,\" and compares scheduling software (Acuity vs. HoneyBook), which are features of a SaaS platform. The business is not directly providing coaching, mentoring, or consulting services itself; instead, it is creating content and building tools for those who do. The call-to-action \"Try for free\" strongly indicates a software product with a free trial, not a coaching service.",
+      "businessType": "Course Creator / Software as a Service (SaaS)",
+      "timestamp": "2025-09-16T18:00:54.221Z"
+    },
+    {
+      "url": "https://www.victoriascottfitness.com/free-recipes-book",
+      "status": "ERROR",
+      "error": "Navigation failed after 3 attempts: Requesting main frame too early!",
+      "timestamp": "2025-09-16T18:01:01.764Z"
+    },
+    {
+      "url": "https://exercisecoach.com/nutrition/whole-food-recipes/",
+      "status": "ERROR",
+      "error": "Navigation failed after 3 attempts: Requesting main frame too early!",
+      "timestamp": "2025-09-16T18:01:08.770Z"
+    },
+    {
+      "url": "https://www.hexis.live/blog/fuel-your-performance-free-recipe-e-book",
+      "status": "ERROR",
+      "error": "Navigation failed after 3 attempts: Requesting main frame too early!",
+      "timestamp": "2025-09-16T18:01:15.776Z"
+    }
+  ]
+}

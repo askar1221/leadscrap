@@ -65,9 +65,19 @@ class RobustFormProcessor {
         console.log(chalk.blue('   🤖 Using AI to find opt-in trigger button...'));
         
         try {
-            // Get all clickable elements on the page
+            // Get all clickable elements on the page with proximity to form inputs
             const pageElements = await this.page.evaluate(() => {
                 const elements = [];
+                
+                // First, find all form inputs to calculate proximity
+                const formInputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"], input[name*="email"], input[placeholder*="email"]');
+                const inputPositions = Array.from(formInputs).map(input => {
+                    const rect = input.getBoundingClientRect();
+                    return {
+                        x: rect.left + rect.width / 2,
+                        y: rect.top + rect.height / 2
+                    };
+                });
                 
                 // Get all buttons, links, and clickable elements
                 const clickableSelectors = [
@@ -92,6 +102,23 @@ class RobustFormProcessor {
                         const isVisible = element.offsetParent !== null;
                         
                         if (text.length > 0 && text.length < 100 && isVisible) {
+                            // Calculate proximity to form inputs
+                            const rect = element.getBoundingClientRect();
+                            const buttonCenter = {
+                                x: rect.left + rect.width / 2,
+                                y: rect.top + rect.height / 2
+                            };
+                            
+                            let minDistance = Infinity;
+                            if (inputPositions.length > 0) {
+                                minDistance = Math.min(...inputPositions.map(inputPos => {
+                                    return Math.sqrt(
+                                        Math.pow(buttonCenter.x - inputPos.x, 2) + 
+                                        Math.pow(buttonCenter.y - inputPos.y, 2)
+                                    );
+                                }));
+                            }
+                            
                             elements.push({
                                 tag: element.tagName.toLowerCase(),
                                 text: text,
@@ -101,7 +128,9 @@ class RobustFormProcessor {
                                 selector: element.id ? `#${element.id}` : 
                                         element.className ? `.${element.className.split(' ')[0]}` :
                                         `${element.tagName.toLowerCase()}:nth-of-type(${index + 1})`,
-                                isVisible: isVisible
+                                isVisible: isVisible,
+                                proximityToForm: minDistance,
+                                isNearForm: minDistance < 200 // Within 200px of form inputs
                             });
                         }
                     });
@@ -1363,6 +1392,7 @@ Was the email opt-in successful based on form field disappearance or success mes
                                         
                                         forms = [virtualForm];
                                         console.log(chalk.green(`   ✅ Created virtual form from AI analysis!`));
+                                        console.log(chalk.blue('   🚀 Proceeding to form filling with AI-detected fields...'));
                                     } else {
                                         console.log(chalk.yellow('   ⚠️  AI analysis failed, falling back to standalone input detection...'));
                                         
@@ -1555,6 +1585,7 @@ Was the email opt-in successful based on form field disappearance or success mes
                                     
                                     forms = [virtualForm];
                                     console.log(chalk.green(`   ✅ Created virtual form from AI analysis!`));
+                                    console.log(chalk.blue('   🚀 Proceeding to form filling with AI-detected fields...'));
                                 } else {
                                     console.log(chalk.yellow('   ⚠️  AI analysis failed, falling back to manual detection...'));
                                 }
@@ -1719,6 +1750,69 @@ Was the email opt-in successful based on form field disappearance or success mes
                     console.log(chalk.gray(`      Phone inputs: ${form.phoneInputs.length}`));
                     console.log(chalk.gray(`      Submit buttons: ${form.submitButtons.length}`));
                 });
+            }
+            
+            // After popup detection, re-scan for forms if we don't have any
+            if (forms.length === 0) {
+                console.log(chalk.blue('   🔍 Re-scanning for forms after popup detection...'));
+                
+                // Re-scan for forms on the current page
+                forms = await this.page.evaluate(() => {
+                    const foundForms = [];
+                    
+                    document.querySelectorAll('form').forEach((form, index) => {
+                        const emailInputs = form.querySelectorAll('input[type="email"], input[name*="email"], input[id*="email"], input[placeholder*="email"]');
+                        const textInputs = form.querySelectorAll('input[type="text"]');
+                        const phoneInputs = form.querySelectorAll('input[type="tel"], input[name*="phone"], input[id*="phone"], input[placeholder*="phone"]');
+                        const submitButtons = form.querySelectorAll('button, input[type="submit"], input[type="button"]');
+                        
+                        if ((emailInputs.length > 0 || textInputs.length > 0 || phoneInputs.length > 0) && submitButtons.length > 0) {
+                            foundForms.push({
+                                index,
+                                emailInputs: Array.from(emailInputs).map(input => ({
+                                    selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                    placeholder: input.placeholder,
+                                    name: input.name,
+                                    id: input.id,
+                                    type: input.type,
+                                    value: input.value,
+                                    visible: input.offsetParent !== null
+                                })),
+                                textInputs: Array.from(textInputs).map(input => ({
+                                    selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                    placeholder: input.placeholder,
+                                    name: input.name,
+                                    id: input.id,
+                                    type: input.type,
+                                    value: input.value,
+                                    visible: input.offsetParent !== null
+                                })),
+                                phoneInputs: Array.from(phoneInputs).map(input => ({
+                                    selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                    placeholder: input.placeholder,
+                                    name: input.name,
+                                    id: input.id,
+                                    type: input.type,
+                                    value: input.value,
+                                    visible: input.offsetParent !== null
+                                })),
+                                submitButtons: Array.from(submitButtons).map(button => ({
+                                    selector: button.id ? `#${button.id}` : button.tagName.toLowerCase(),
+                                    text: button.textContent?.trim(),
+                                    type: button.type,
+                                    value: button.value,
+                                    className: button.className
+                                }))
+                            });
+                        }
+                    });
+                    
+                    return foundForms;
+                });
+                
+                if (forms.length > 0) {
+                    console.log(chalk.green(`   ✅ Found ${forms.length} form(s) after re-scanning!`));
+                }
             }
             
             if (forms.length === 0) {

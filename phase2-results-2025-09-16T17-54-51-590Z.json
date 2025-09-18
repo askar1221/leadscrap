@@ -1,0 +1,103 @@
+{
+  "timestamp": "2025-09-16T17:54:51.590Z",
+  "totalAnalyzed": 11,
+  "qualified": 0,
+  "rejected": 2,
+  "errors": 8,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching, mentoring, or consulting services to end-clients. Instead, its entire focus is on creating and selling educational content and tools (worksheets, forms, templates, exercises) for other coaches to purchase. The presence of a product catalogue, shopping cart functionality for paid items (\"ADD TO CART $47.00\", \"ADD TO CART $295.00\"), and a focus on \"done-for-you,\" \"brandable\" resources are the hallmarks of an information product business that serves course creators and service providers (in this case, coaches).",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T17:52:09.953Z"
+    },
+    {
+      "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+      "status": "NEEDS_OPT_IN_SEARCH",
+      "businessType": "Course Creator / Digital Product Business",
+      "leadMagnet": {
+        "hasValuableLeadMagnet": true,
+        "title": "SMALL BUSINESS COACHING TOOLKIT - USER GUIDE.PDF",
+        "description": "Love your Small Business Coaching Toolkit! ‘How to’ user guide with tool overviews, a suggested order to use them, tips and great program outline. (9 pages)",
+        "reason": "Has lead magnet: The website has multiple prominent CTA buttons (e.g., \"Free 549 Coaching Questions eBook\", \"Free Toolkit USER GUIDES\", \"GET THIS TOOL\") that lead to pages where users must exchange their email to access the free resources. The presence of an opt-in form on the page itself (under \"THE COACHING TOOLS NEWSLETTER\") and the licensing terms that state \"By downloading this free coaching tool you agree to our licensing terms and consent to receive our newsletter\" confirm that an email exchange is required to access the \"free\" content.",
+        "leadMagnetType": "Multiple free resources including a PDF user guide, coaching tools, exercises, questions, admin forms, workshop resources, and an eBook.",
+        "aiResponse": "HAS_LEAD_MAGNET: YES\nWHAT_OFFERING: Multiple free resources including a PDF user guide, coaching tools, exercises, questions, admin forms, workshop resources, and an eBook.\nREASON: The website has multiple prominent CTA buttons (e.g., \"Free 549 Coaching Questions eBook\", \"Free Toolkit USER GUIDES\", \"GET THIS TOOL\") that lead to pages where users must exchange their email to access the free resources. The presence of an opt-in form on the page itself (under \"THE COACHING TOOLS NEWSLETTER\") and the licensing terms that state \"By downloading this free coaching tool you agree to our licensing terms and consent to receive our newsletter\" confirm that an email exchange is required to access the \"free\" content."
+      },
+      "qualificationReason": "Qualified but needs opt-in search",
+      "niche": "Business (specifically, the coaching industry)",
+      "timestamp": "2025-09-16T17:54:07.351Z",
+      "optInUrl": null,
+      "optInAttempt": {
+        "url": "https://www.thecoachingtoolscompany.com/products/business-coaching-toolkit-user-guide-pdf/?srsltid=AfmBOoqjPzb2YE5z9rVcC05MwHBmHaQOAOjmLYZ43-HvVSsZ3VFGjWQM",
+        "email": "bill.oscar@gmail.com",
+        "firstName": "Bill",
+        "lastName": "Oscar",
+        "phoneNumber": {
+          "us": "724-978-1804",
+          "uk": "+447410221100",
+          "primary": "724-978-1804"
+        },
+        "success": false,
+        "status": "failed",
+        "message": "AI detected no form changes or error messages",
+        "timestamp": "2025-09-16T17:52:57.173Z"
+      }
+    },
+    {
+      "url": "https://practice.do/blog/free-coaching-assessment-tools-level-up-your-business",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website content is primarily educational blog articles aimed at teaching coaches how to use various assessment tools and improve their coaching techniques. The repeated references to \"Simple client management designed for teams,\" \"Free form templates from Practice,\" and comparisons like \"Acuity Scheduling vs. HoneyBook\" indicate they are selling software tools to coaches, not providing coaching services directly. The content serves as lead generation for their SaaS platform by providing valuable free resources to their target audience of coaching professionals.",
+      "businessType": "Course Creator / Software as a Service (SaaS)",
+      "timestamp": "2025-09-16T17:54:27.058Z"
+    },
+    {
+      "url": "https://www.victoriascottfitness.com/free-recipes-book",
+      "status": "ERROR",
+      "error": "Navigating frame was detached",
+      "timestamp": "2025-09-16T17:54:30.562Z"
+    },
+    {
+      "url": "https://exercisecoach.com/nutrition/whole-food-recipes/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:33.564Z"
+    },
+    {
+      "url": "https://www.hexis.live/blog/fuel-your-performance-free-recipe-e-book",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:36.566Z"
+    },
+    {
+      "url": "https://www.vicesfitness.com/free-recipe-e-book",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:39.572Z"
+    },
+    {
+      "url": "https://coachjvb.com/guilt-free-recipes/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:42.576Z"
+    },
+    {
+      "url": "https://fieldoffitness.com/field-fitness-recipe-book/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:45.580Z"
+    },
+    {
+      "url": "https://fitin42.com/free-recipe-book/",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:48.585Z"
+    },
+    {
+      "url": "https://www.healthcoachesacademy.com/free-health-coach-webinars",
+      "status": "ERROR",
+      "error": "Requesting main frame too early!",
+      "timestamp": "2025-09-16T17:54:51.590Z"
+    }
+  ]
+}

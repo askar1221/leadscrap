@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-09-16T17:41:19.297Z",
+  "totalAnalyzed": 1,
+  "qualified": 0,
+  "rejected": 1,
+  "errors": 0,
+  "results": [
+    {
+      "url": "https://www.thecoachingtoolscompany.com/free_coaching_tools/?srsltid=AfmBOorxBhhr_BwngWqmURJMonBxkP6G3kIAjDILyfQdhkozxnYH7fnS",
+      "status": "REJECTED",
+      "rejectionReason": "Not target niche: The website does not offer direct coaching, mentoring, or consulting services to end-clients. Instead, it creates educational and administrative content (worksheets, forms, templates) that it sells to other coaches. The presence of a product catalog, shopping cart functionality (\"ADD TO CART $47.00\", \"ADD TO CART $295.00\"), and terms like \"brandable,\" \"done-for-you,\" and \"save you time\" clearly indicate an information product business model. Their primary customer is not an individual seeking personal improvement but rather a coach seeking tools to run their business more effectively.",
+      "businessType": "Course Creator / Info Product Business",
+      "timestamp": "2025-09-16T17:41:19.289Z"
+    }
+  ]
+}
