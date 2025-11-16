@@ -364,6 +364,17 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
         try {
             const currentUrl = this.page.url();
             
+            // Listen for new pages/tabs
+            let newPage = null;
+            const newPagePromise = new Promise((resolve) => {
+                this.page.context().once('page', async (page) => {
+                    await page.waitForLoadState('domcontentloaded').catch(() => {});
+                    resolve(page);
+                });
+                // Timeout after 3 seconds if no new page
+                setTimeout(() => resolve(null), 3000);
+            });
+            
             // Try multiple methods to click the button
             const methods = [
                 { name: 'Direct Click', fn: () => this.page.click(buttonInfo.selector, { timeout: 5000 }) },
@@ -385,7 +396,17 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
                     await method.fn();
                     console.log(chalk.green(`      ✅ Button clicked with ${method.name}!`));
                     
-                    // Check if navigation happened
+                    // Check for new tab/window
+                    newPage = await newPagePromise;
+                    if (newPage) {
+                        console.log(chalk.blue(`   🔄 New tab opened: ${newPage.url()}`));
+                        console.log(chalk.blue(`   🔀 Switching to new tab...`));
+                        this.page = newPage; // Switch to new page
+                        await this.page.waitForTimeout(1000);
+                        return true;
+                    }
+                    
+                    // Check if navigation happened on same page
                     await this.page.waitForTimeout(2000);
                     const newUrl = this.page.url();
                     if (newUrl !== currentUrl) {
@@ -2276,7 +2297,7 @@ Was the email opt-in successful based on form field disappearance or success mes
 // Main execution
 async function main() {
     const sites = [
-        'http://4endurance.co.uk/products/absolute-4endurance'
+        'https://www.gregfaxon.com'
     ];
     
     const email = 'bill.oscar@gmail.com';

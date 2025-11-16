@@ -257,14 +257,15 @@ const patterns = [
     
     {
         id: 'external-link',
-        name: 'External Link Pattern',
-        description: 'Button navigates to external form page (e.g., Drip, ConvertKit)',
+        name: 'External Link Pattern (Greg Faxon style)',
+        description: 'Button opens external form page in new tab (e.g., Drip, ConvertKit)',
         
         detection: {
             urlPatterns: [/getdrip\.com/, /convertkit\.com/, /mailchimp\.com/],
             indicators: [
                 'button links to external domain',
-                'form hosted on different platform'
+                'form hosted on different platform',
+                'opens in new tab/window'
             ]
         },
         
@@ -321,12 +322,15 @@ const patterns = [
             }
         ],
         
-        knownSites: [],
+        knownSites: [
+            'gregfaxon.com'
+        ],
         
         stats: {
-            successRate: 0,
-            totalAttempts: 0,
-            successfulAttempts: 0
+            successRate: 100,
+            totalAttempts: 1,
+            successfulAttempts: 1,
+            lastSuccess: '2025-11-16T12:43:44.213Z'
         }
     }
 ];
