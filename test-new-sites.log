@@ -1,0 +1,228 @@
+🚀 Initializing Robust Form Processor...
+✅ Browser launched successfully!
+✅ Page created!
+🚀 Processing 2 sites with robust form processing...
+
+📊 Progress: 1/2
+
+🎯 Processing: http://amknowledge.com
+📧 Using email: bill.oscar@gmail.com
+👤 Using name: Bill Oscar
+📱 Using phone: 654-106-6344 (US) / +447410221100 (UK)
+
+📚 Pattern Library Match Found!
+   Pattern: Two-Page Popup Pattern (Sean Ferres style)
+   Reason: high_success_rate
+   Success Rate: 100% (1/1)
+   Description: Button on main page navigates to new page, then another button opens popup
+   Navigating to site...
+   ✅ Site loaded successfully!
+   Closing popups...
+   🔍 Scanning for existing email forms...
+   📊 Total forms on page: 0
+   ℹ️  No visible forms found, looking for popup trigger buttons...
+   🤖 Using AI to find opt-in trigger button...
+   ⚠️  No clickable elements found
+   ⚠️  No opt-in trigger button found
+   ❌ No email forms found on the page
+   ⏳ Waiting 5 seconds before next site...
+
+📊 Progress: 2/2
+
+🎯 Processing: http://breakthrough.mapcoachinginstitute.com/free-training
+📧 Using email: bill.oscar@gmail.com
+👤 Using name: Bill Oscar
+📱 Using phone: 745-885-9531 (US) / +447410221100 (UK)
+
+📚 Pattern Library Match Found!
+   Pattern: Two-Page Popup Pattern (Sean Ferres style)
+   Reason: high_success_rate
+   Success Rate: 100% (1/1)
+   Description: Button on main page navigates to new page, then another button opens popup
+   Navigating to site...
+   ✅ Site loaded successfully!
+   Closing popups...
+   🔍 Scanning for existing email forms...
+   📊 Total forms on page: 5
+   ℹ️  No visible forms found, looking for popup trigger buttons...
+   🤖 Using AI to find opt-in trigger button...
+   Found 11 clickable elements
+   ✅ AI found opt-in button: "WATCH THE FREE ON-DEMAND TRAININGand download The MAP Method Roadmap now"
+   🎯 Confidence: HIGH
+   💭 Reasoning: This button has multiple strong popup trigger indicators: 1) Contains action words 'WATCH', 'FREE', 'DOWNLOAD' which are classic lead magnet triggers, 2) Uses 'javascript: void(0);' href indicating it triggers JavaScript rather than navigation, 3) Has 'toggle_optin' class name explicitly indicating it toggles an opt-in form, 4) Is a standalone CTA button not part of any visible form, 5) Contains 'FREE ON-DEMAND TRAINING' and 'download The MAP Method Roadmap' - both are typical lead magnet offers that would require email opt-in via popup
+   🎯 Found opt-in trigger button, clicking it...
+   🖱️  Clicking opt-in button: "WATCH THE FREE ON-DEMAND TRAININGand download The MAP Method Roadmap now"
+      Method 1: Direct Click...
+      ⚠️  Direct Click failed: page.click: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': '#1616620190198_formbutton_zcvbg2kzd' is not a valid selector.
+    at query (<anonymous>:5031:41)
+    at <anonymous>:5041:7
+    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)
+    at SelectorEvaluatorImpl._queryCSS (<anonymous>:5028:17)
+    at SelectorEvaluatorImpl._querySimple (<anonymous>:4908:19)
+    at <anonymous>:4856:29
+    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)
+    at SelectorEvaluatorImpl.query (<anonymous>:4849:19)
+    at Object.query (<anonymous>:5063:44)
+    at <anonymous>:5021:21
+Call log:
+  - waiting for locator('#1616620190198_formbutton_zcvbg2kzd')
+
+      Method 2: Force Click...
+      ⚠️  Force Click failed: page.click: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': '#1616620190198_formbutton_zcvbg2kzd' is not a valid selector.
+    at query (<anonymous>:5031:41)
+    at <anonymous>:5041:7
+    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)
+    at SelectorEvaluatorImpl._queryCSS (<anonymous>:5028:17)
+    at SelectorEvaluatorImpl._querySimple (<anonymous>:4908:19)
+    at <anonymous>:4856:29
+    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)
+    at SelectorEvaluatorImpl.query (<anonymous>:4849:19)
+    at Object.query (<anonymous>:5063:44)
+    at <anonymous>:5021:21
+Call log:
+  - waiting for locator('#1616620190198_formbutton_zcvbg2kzd')
+
+      Method 3: JavaScript Click...
+      ⚠️  JavaScript Click failed: page.evaluate: SyntaxError: Failed to execute 'querySelector' on 'Document': '#1616620190198_formbutton_zcvbg2kzd' is not a valid selector.
+    at eval (eval at evaluate (:291:30), <anonymous>:2:45)
+    at UtilityScript.evaluate (<anonymous>:293:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+      Method 4: Click with Position...
+      ⚠️  Click with Position failed: page.click: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': '#1616620190198_formbutton_zcvbg2kzd' is not a valid selector.
+    at query (<anonymous>:5031:41)
+    at <anonymous>:5041:7
+    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)
+    at SelectorEvaluatorImpl._queryCSS (<anonymous>:5028:17)
+    at SelectorEvaluatorImpl._querySimple (<anonymous>:4908:19)
+    at <anonymous>:4856:29
+    at SelectorEvaluatorImpl._cached (<anonymous>:4818:20)
+    at SelectorEvaluatorImpl.query (<anonymous>:4849:19)
+    at Object.query (<anonymous>:5063:44)
+    at <anonymous>:5021:21
+Call log:
+  - waiting for locator('#1616620190198_formbutton_zcvbg2kzd')
+
+   ⚠️  Could not click opt-in button
+   ✅ Found 5 email form(s)!
+   📋 Processing Form:
+      Email inputs: 1
+      Text inputs: 3
+      Submit buttons: 3
+   📸 Capturing form state BEFORE submission...
+   📸 Capturing form state...
+      Found 5 forms
+      form 1: hidden, 1 email inputs, 0 success indicators
+      form 2: hidden, 1 email inputs, 0 success indicators
+      form 3: hidden, 1 email inputs, 0 success indicators
+      form 4: hidden, 1 email inputs, 0 success indicators
+      form 5: hidden, 1 email inputs, 0 success indicators
+   Filling form with human-like typing...
+      Typing email input: input[name="email"]
+⚠️  Could not type in input[name="email"]: page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('input[name="email"]')
+    - locator resolved to 5 elements. Proceeding with the first one: <input type="text" name="email" placeholder="Email" data-santitation-type="email" class="required_4al3AOjRSnCp js_kartra_santitation kartra_optin_ti"/>
+    - fill("")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    59 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+      ❌ All typing methods failed for input[name="email"]
+      ⚠️  Could not type email input (input[name="email"]): page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('input[name="email"]')
+    - locator resolved to 5 elements. Proceeding with the first one: <input type="text" name="email" placeholder="Email" data-santitation-type="email" class="required_4al3AOjRSnCp js_kartra_santitation kartra_optin_ti"/>
+    - fill("")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    59 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+      🔄 Trying alternative approach...
+      ⚠️  Alternative approach also failed: page.click: Element is not visible
+Call log:
+  - waiting for locator('input[name="email"]')
+    - locator resolved to 5 elements. Proceeding with the first one: <input type="text" name="email" placeholder="Email" data-santitation-type="email" class="required_4al3AOjRSnCp js_kartra_santitation kartra_optin_ti"/>
+  - attempting click action
+    - scrolling into view if needed
+
+      ⚠️  JS set fallback failed: Too many arguments. If you need to pass more than 1 argument to the function wrap them in an object.
+   Filling name inputs...
+      Typing first name input: input[name="first_name"]
+⚠️  Could not type in input[name="first_name"]: page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('input[name="first_name"]')
+    - locator resolved to 5 elements. Proceeding with the first one: <input type="text" name="first_name" placeholder="First name" data-santitation-type="front_name" class="required_4al3AOjRSnCp js_kartra_santitation kartra_optin_ti"/>
+    - fill("")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+      ❌ All typing methods failed for input[name="first_name"]
+      ⚠️  Could not type first name: page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('input[name="first_name"]')
+    - locator resolved to 5 elements. Proceeding with the first one: <input type="text" name="first_name" placeholder="First name" data-santitation-type="front_name" class="required_4al3AOjRSnCp js_kartra_santitation kartra_optin_ti"/>
+    - fill("")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+   ❌ Could not fill the form
+
+📊 FINAL SUMMARY:
+==================================================
+1. http://amknowledge.com
+   Status: NO_FORMS
+   Message: No email forms found
+   Time: 2025-11-16T12:54:15.680Z
+
+2. http://breakthrough.mapcoachinginstitute.com/free-training
+   Status: FILL_FAILED
+   Message: Could not fill form
+   Time: 2025-11-16T12:54:28.897Z
+
+📈 STATISTICS:
+   ✅ Successful: 0/2
+   ❌ Failed: 0/2
+   ❓ Unclear: 0/2
+   ⚠️  Other: 2/2

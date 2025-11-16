@@ -1,0 +1,154 @@
+🚀 Initializing Robust Form Processor...
+✅ Browser launched successfully!
+✅ Page created!
+🚀 Processing 2 sites with robust form processing...
+
+📊 Progress: 1/2
+
+🎯 Processing: https://www.emilygoldyoga.com/
+📧 Using email: bill.oscar@gmail.com
+👤 Using name: Bill Oscar
+📱 Using phone: 269-636-9834 (US) / +447410221100 (UK)
+   Navigating to site...
+   ✅ Site loaded successfully!
+   Closing popups...
+   🔍 Scanning for existing email forms...
+   📊 Total forms on page: 1
+   ℹ️  No visible forms found, looking for popup trigger buttons...
+   🤖 Using AI to find opt-in trigger button...
+   Found 32 clickable elements
+   ⚠️  AI found no suitable opt-in button
+   💭 Reasoning: No suitable popup trigger button was found. The 'Sign Up' button appears to be part of a newsletter form (based on 'newsletter-form-button' class) rather than a standalone popup trigger. All other buttons are navigation links ('Home', 'About', 'Contact'), informational links ('More info', 'Read Testimonials'), event links, or external links. None contain popup trigger indicators like 'Get Free', 'Download', 'Free Guide' or have popup-related href attributes. The 'Free Support' links have generic hrefs ('#') but lack compelling popup trigger text patterns.
+   ⚠️  No opt-in trigger button found
+   ✅ Found 1 email form(s)!
+   📋 Processing Form:
+      Email inputs: 1
+      Text inputs: 0
+      Submit buttons: 1
+   📸 Capturing form state BEFORE submission...
+   📸 Capturing form state...
+      Found 1 forms
+      form 1: visible, 1 email inputs, 1 success indicators
+   Filling form with human-like typing...
+      Typing email input: #email-yui_3_17_2_1_1526472207424_18496-field
+      ✅ Email typed with human-like behavior!
+   Submitting form (nearest to email): Sign Up
+   Submitting form: Sign Up
+      Method 1: Direct Click...
+      ✅ Form submitted with Direct Click!
+   📸 Capturing form state AFTER submission...
+   📸 Capturing form state...
+      Found 1 forms
+      form 1: visible, 1 email inputs, 1 success indicators
+   🤖 Analyzing form changes with DeepSeek AI...
+   ⚠️  Could not parse detailed reasoning: Expected double-quoted property name in JSON at position 23 (line 2 column 22)
+   📝 Raw Response: {
+  "result": "FAILED",
+   🤖 AI Analysis Result: FAILED (extracted from response)
+   🔍 FINAL RESULT ANALYSIS:
+   ❌ FAILED! AI detected no form changes or error messages!
+   ⏳ Waiting 5 seconds before next site...
+
+📊 Progress: 2/2
+
+🎯 Processing: https://wthncoaching.com/
+📧 Using email: bill.oscar@gmail.com
+👤 Using name: Bill Oscar
+📱 Using phone: 256-334-4470 (US) / +447410221100 (UK)
+   Navigating to site...
+   ✅ Site loaded successfully!
+   Closing popups...
+   🔍 Scanning for existing email forms...
+   📊 Total forms on page: 1
+   ℹ️  No visible forms found, looking for popup trigger buttons...
+   🤖 Using AI to find opt-in trigger button...
+   Found 24 clickable elements
+   ✅ AI found opt-in button: "I'm in!"
+   🎯 Confidence: HIGH
+   💭 Reasoning: This button has 'newsletter-form-button' class name which strongly indicates it's related to newsletter/email opt-in functionality. The text 'I'm in!' is an enthusiastic opt-in response that commonly triggers popup forms. It's a standalone button element (not an anchor tag) with primary styling, and it's not part of any visible form structure in the provided elements, making it a likely popup trigger.
+   🎯 Found opt-in trigger button, clicking it...
+   🖱️  Clicking opt-in button: "I'm in!"
+      Method 1: Direct Click...
+      ✅ Button clicked with Direct Click!
+   ⏳ Waiting for popup form to appear...
+      Checking for: form
+   ✅ Popup form appeared: form
+   ✅ Popup form appeared after clicking button!
+   🔍 Re-scanning for forms after popup...
+   📊 Total forms after popup: 1
+   📊 Visible inputs after popup: 3
+   📊 Iframes found: 2
+   🔍 Checking iframes for popup forms...
+      Checking iframe 1...
+         Forms in iframe 1: 0
+      Checking iframe 2...
+         Forms in iframe 2: 0
+   ⚠️  No visible forms in popup, using AI to analyze popup content...
+   📊 Found 27 elements in popup
+   🤖 Analyzing popup content with DeepSeek AI...
+   ✅ AI analysis successful!
+   ✅ AI found form fields: {
+  "emailInputs": [
+    {
+      "selector": "input[name='email']",
+      "placeholder": "Email Address",
+      "name": "email",
+      "id": "email-yui_3_17_2_1_1552579698432_3881-field",
+      "type": "email"
+    }
+  ],
+  "textInputs": [
+    {
+      "selector": "input[name='fname']",
+      "placeholder": "First Name",
+      "name": "fname",
+      "id": "",
+      "type": "text",
+      "fieldType": "first_name"
+    },
+    {
+      "selector": "input[name='lname']",
+      "placeholder": "Last Name",
+      "name": "lname",
+      "id": "",
+      "type": "text",
+      "fieldType": "last_name"
+    }
+  ],
+  "phoneInputs": [],
+  "submitButtons": [
+    {
+      "selector": "button[type='submit']",
+      "text": "I'm in!",
+      "type": "submit",
+      "id": ""
+    }
+  ]
+}
+   ✅ Created virtual form from AI analysis!
+   ✅ Found 1 email form(s)!
+   📋 Processing Form:
+      Email inputs: 1
+      Text inputs: 2
+      Submit buttons: 1
+   📸 Capturing form state BEFORE submission...
+   📸 Capturing form state...
+   ❌ Error processing https://wthncoaching.com/: page.evaluate: Target page, context or browser has been closed
+
+📊 FINAL SUMMARY:
+==================================================
+1. https://www.emilygoldyoga.com/
+   Status: FAILED
+   Message: AI detected no form changes or error messages
+   Time: 2025-11-16T11:58:33.164Z
+
+2. https://wthncoaching.com/
+   Status: ERROR
+   Message: Error: page.evaluate: Target page, context or browser has been closed
+   Time: 2025-11-16T11:59:02.422Z
+
+📈 STATISTICS:
+   ✅ Successful: 0/2
+   ❌ Failed: 1/2
+   ❓ Unclear: 0/2
+   ⚠️  Other: 1/2
