@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMB List Signer - 3DC Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .log-area {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        .log-success { color: #10b981; }
+        .log-error { color: #ef4444; }
+        .log-info { color: #3b82f6; }
+        .log-warning { color: #f59e0b; }
+        
+        /* Custom scrollbar */
+        .log-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .log-area::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .log-area::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        .log-area::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-6">
+    <div class="w-full max-w-3xl">
+        <!-- Main Card -->
+        <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
+                <div class="flex items-center gap-4">
+                    <img id="logoImg" src="./assets/logo.png" alt="CMB Logo" class="h-10 w-auto rounded bg-white/10 p-1" onerror="this.style.display='none'">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white">List Signer</h1>
+                        <p class="text-indigo-100 text-sm mt-1">3DC Edition - Automated Form Processing</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-8">
+                <!-- Upload Section -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Upload Lead List (CSV)
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="file" 
+                            id="csvFile" 
+                            accept=".csv"
+                            class="block w-full text-sm text-gray-500 file:mr-4 file:py-3 file:px-6 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        >
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500">
+                        CSV should contain URLs in the first column
+                    </p>
+                </div>
+
+                <!-- Qualification Keyword (Optional) -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Qualification Keyword (Optional)
+                    </label>
+                    <input 
+                        type="text" 
+                        id="nicheKeyword" 
+                        placeholder="e.g., fitness, coaching, marketing..."
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    >
+                    <p class="mt-2 text-xs text-gray-500">
+                        Used by the qualifier to filter or tag leads by niche/industry
+                    </p>
+                </div>
+
+                <!-- Stats Row -->
+                <div id="statsRow" class="hidden mb-6 grid grid-cols-3 gap-4">
+                    <div class="bg-blue-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="totalCount">0</div>
+                        <div class="text-xs text-blue-600 font-medium">Total</div>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-green-600" id="successCount">0</div>
+                        <div class="text-xs text-green-600 font-medium">Success</div>
+                    </div>
+                    <div class="bg-red-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-red-600" id="failedCount">0</div>
+                        <div class="text-xs text-red-600 font-medium">Failed</div>
+                    </div>
+                </div>
+
+                <!-- Run Button -->
+                <button 
+                    id="runBtn"
+                    class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold py-4 px-6 rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    <span id="btnText">🚀 Run Automation</span>
+                </button>
+
+                <!-- Log Area -->
+                <div class="mt-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-sm font-semibold text-gray-700">
+                            Processing Log
+                        </label>
+                        <button 
+                            id="clearLogBtn"
+                            class="text-xs text-gray-500 hover:text-gray-700 underline"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    <div 
+                        id="logArea" 
+                        class="log-area bg-gray-50 border border-gray-200 rounded-lg p-4 h-80 overflow-y-auto"
+                    >
+                        <div class="text-gray-400 text-sm">
+                            Ready to process. Upload a CSV file and click "Run Automation" to begin.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Button -->
+                <button 
+                    id="downloadBtn"
+                    disabled
+                    class="w-full mt-6 bg-green-600 text-white font-semibold py-4 px-6 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+                >
+                    📥 Download Results CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-6 text-white text-sm opacity-75">
+            CMB List Signer v1.0 - 3DC Edition
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
