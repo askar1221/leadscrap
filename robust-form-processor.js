@@ -2123,8 +2123,10 @@ Was the email opt-in successful based on form field disappearance or success mes
                                 const text = await parent.evaluate(el => el.textContent?.toLowerCase() || '').catch(() => '');
                                 
                                 if (text.includes('gdpr') || text.includes('consent') || text.includes('agree') || 
-                                    text.includes('terms') || text.includes('privacy') || text.includes('accept')) {
-                                    console.log(chalk.blue(`      ✅ Clicking checkbox: "${text.substring(0, 50)}..."`));
+                                    text.includes('terms') || text.includes('privacy') || text.includes('accept') ||
+                                    text.includes('marketing') || text.includes('newsletter') || text.includes('email') ||
+                                    text.includes('updates') || text.includes('offers') || text.includes('subscribe')) {
+                                    console.log(chalk.blue(`      ✅ Clicking checkbox: "${text.substring(0, 80)}..."`));
                                     await checkbox.click({ force: true, timeout: 2000 }).catch(() => {});
                                     await this.page.waitForTimeout(300);
                                 }
