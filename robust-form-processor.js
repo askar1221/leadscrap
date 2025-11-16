@@ -10,20 +10,20 @@ class RobustFormProcessor {
         this.deepseekApiKey = 'sk-c0d389c094234e79abc6fd3931acb099';
     }
 
-    // Normalize problematic selectors (e.g., IDs containing brackets) to a safe CSS form
+    // Normalize problematic selectors (e.g., IDs containing brackets or starting with numbers) to a safe CSS form
     resolveSelector(selector) {
         if (!selector || typeof selector !== 'string') return selector;
         
-        // Handle cases like: input#login-customer[email]  or  #login-customer[email]
-        // Convert to: input[id="login-customer[email]"]    or  [id="login-customer[email]"]
+        // Handle cases like: input#login-customer[email]  or  #login-customer[email]  or  #1616620190198_formbutton
+        // Convert to: input[id="login-customer[email]"]    or  [id="login-customer[email]"]  or  [id="1616620190198_formbutton"]
         const hashIndex = selector.indexOf('#');
         if (hashIndex !== -1) {
             // Extract tag (if any) before '#'
             const tagPart = hashIndex > 0 ? selector.slice(0, hashIndex).trim() : '';
             // Extract id after '#'
             const idPart = selector.slice(hashIndex + 1).trim();
-            // If id contains characters that can break CSS id selectors, use attribute selector
-            if (/[\\[\\]\\.\\:\\s]/.test(idPart)) {
+            // If id contains problematic characters OR starts with a number, use attribute selector
+            if (/[\\[\\]\\.\\:\\s]/.test(idPart) || /^[0-9]/.test(idPart)) {
                 const tagPrefix = tagPart && /^[a-zA-Z]+[a-zA-Z0-9-]*$/.test(tagPart) ? `${tagPart}` : '*';
                 return `${tagPrefix}[id="${idPart}"]`;
             }
@@ -364,6 +364,10 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
         try {
             const currentUrl = this.page.url();
             
+            // Resolve selector (handle IDs starting with numbers, brackets, etc.)
+            const safeSelector = this.resolveSelector(buttonInfo.selector);
+            console.log(chalk.gray(`   🔧 Resolved selector: ${safeSelector}`));
+            
             // Listen for new pages/tabs
             let newPage = null;
             const newPagePromise = new Promise((resolve) => {
@@ -377,13 +381,13 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
             
             // Try multiple methods to click the button
             const methods = [
-                { name: 'Direct Click', fn: () => this.page.click(buttonInfo.selector, { timeout: 5000 }) },
-                { name: 'Force Click', fn: () => this.page.click(buttonInfo.selector, { force: true, timeout: 5000 }) },
+                { name: 'Direct Click', fn: () => this.page.click(safeSelector, { timeout: 5000 }) },
+                { name: 'Force Click', fn: () => this.page.click(safeSelector, { force: true, timeout: 5000 }) },
                 { name: 'JavaScript Click', fn: () => this.page.evaluate((selector) => {
                     const button = document.querySelector(selector);
                     if (button) button.click();
-                }, buttonInfo.selector)},
-                { name: 'Click with Position', fn: () => this.page.click(buttonInfo.selector, { 
+                }, safeSelector)},
+                { name: 'Click with Position', fn: () => this.page.click(safeSelector, { 
                     position: { x: 10, y: 10 },
                     timeout: 5000 
                 })}
@@ -2105,6 +2109,32 @@ Was the email opt-in successful based on form field disappearance or success mes
                 await this.page.waitForTimeout(2000);
                 await this.closeCookieBanners();
                 
+                // Check for required checkboxes (GDPR, terms, consent, etc.)
+                console.log(chalk.blue('   🔍 Checking for required checkboxes...'));
+                try {
+                    const checkboxes = await this.page.locator('input[type="checkbox"]').all();
+                    for (const checkbox of checkboxes) {
+                        const isVisible = await checkbox.isVisible().catch(() => false);
+                        if (isVisible) {
+                            const isChecked = await checkbox.isChecked().catch(() => false);
+                            if (!isChecked) {
+                                // Check nearby text for GDPR, consent, terms keywords
+                                const parent = await checkbox.evaluateHandle(el => el.closest('label, div, span') || el.parentElement);
+                                const text = await parent.evaluate(el => el.textContent?.toLowerCase() || '').catch(() => '');
+                                
+                                if (text.includes('gdpr') || text.includes('consent') || text.includes('agree') || 
+                                    text.includes('terms') || text.includes('privacy') || text.includes('accept')) {
+                                    console.log(chalk.blue(`      ✅ Clicking checkbox: "${text.substring(0, 50)}..."`));
+                                    await checkbox.click({ force: true, timeout: 2000 }).catch(() => {});
+                                    await this.page.waitForTimeout(300);
+                                }
+                            }
+                        }
+                    }
+                } catch (checkboxError) {
+                    console.log(chalk.gray(`      No required checkboxes found`));
+                }
+                
                 // Submit the form, preferring the submit nearest to the filled email input
                 let submitSuccess = false;
                 if (form.emailInputs.length > 0) {
@@ -2297,7 +2327,7 @@ Was the email opt-in successful based on form field disappearance or success mes
 // Main execution
 async function main() {
     const sites = [
-        'https://www.gregfaxon.com'
+        'http://breakthrough.mapcoachinginstitute.com/free-training'
     ];
     
     const email = 'bill.oscar@gmail.com';
