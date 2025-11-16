@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const chalk = require('chalk');
+const { matchPatterns, getPattern, updatePatternStats, addKnownSite } = require('./pattern-library');
 
 class RobustFormProcessor {
     constructor() {
@@ -7,6 +8,95 @@ class RobustFormProcessor {
         this.page = null;
         this.results = [];
         this.deepseekApiKey = 'sk-c0d389c094234e79abc6fd3931acb099';
+    }
+
+    // Normalize problematic selectors (e.g., IDs containing brackets) to a safe CSS form
+    resolveSelector(selector) {
+        if (!selector || typeof selector !== 'string') return selector;
+        
+        // Handle cases like: input#login-customer[email]  or  #login-customer[email]
+        // Convert to: input[id="login-customer[email]"]    or  [id="login-customer[email]"]
+        const hashIndex = selector.indexOf('#');
+        if (hashIndex !== -1) {
+            // Extract tag (if any) before '#'
+            const tagPart = hashIndex > 0 ? selector.slice(0, hashIndex).trim() : '';
+            // Extract id after '#'
+            const idPart = selector.slice(hashIndex + 1).trim();
+            // If id contains characters that can break CSS id selectors, use attribute selector
+            if (/[\\[\\]\\.\\:\\s]/.test(idPart)) {
+                const tagPrefix = tagPart && /^[a-zA-Z]+[a-zA-Z0-9-]*$/.test(tagPart) ? `${tagPart}` : '*';
+                return `${tagPrefix}[id="${idPart}"]`;
+            }
+        }
+        return selector;
+    }
+
+    // Find nearest submit button to a given selector (email field), avoiding known non-form submits
+    async findNearestSubmitForSelector(selector, frame = null) {
+        const targetFrame = frame || this.page;
+        try {
+            const handle = await targetFrame.$(selector);
+            if (!handle) return null;
+            const submitInfo = await targetFrame.evaluate((el) => {
+                function isVisible(e) {
+                    if (!e) return false;
+                    const style = window.getComputedStyle(e);
+                    const rect = e.getBoundingClientRect();
+                    return e.offsetParent !== null &&
+                           style.visibility !== 'hidden' &&
+                           style.display !== 'none' &&
+                           parseFloat(style.opacity || '1') > 0 &&
+                           rect.width > 0 && rect.height > 0;
+                }
+                function toSimpleSelector(e) {
+                    if (e.id) return `#${e.id}`;
+                    if (e.getAttribute('name')) return `${e.tagName.toLowerCase()}[name="${e.getAttribute('name')}"]`;
+                    // Include classes for better specificity
+                    const classes = e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '';
+                    return e.tagName.toLowerCase() + classes;
+                }
+                function findIn(root) {
+                    const cands = Array.from(root.querySelectorAll('button, input[type="submit"]'));
+                    const filtered = cands.filter(btn => {
+                        const txt = (btn.textContent || '').toLowerCase().trim();
+                        const cls = (btn.className || '').toLowerCase();
+                        const id = (btn.id || '').toLowerCase();
+                        if (!isVisible(btn)) return false;
+                        if (cls.includes('search-bar__submit')) return false;
+                        if (cls.includes('modal__close') || txt === '×') return false;
+                        if (cls.includes('footer__title')) return false;
+                        if (cls.includes('cookie') || id.includes('cookie') || txt.includes('cookie')) return false;
+                        if (cls.includes('consent') || id.includes('consent') || txt.includes('consent')) return false;
+                        if (txt.includes('privacy')) return false;
+                        return true;
+                    });
+                    // Prefer submit type
+                    filtered.sort((a, b) => {
+                        const aw = (a.type === 'submit' ? 2 : 1);
+                        const bw = (b.type === 'submit' ? 2 : 1);
+                        return bw - aw;
+                    });
+                    return filtered[0] ? { selector: toSimpleSelector(filtered[0]), text: filtered[0].textContent?.trim() || '' } : null;
+                }
+                // climb ancestors
+                let cur = el;
+                for (let i = 0; i < 6 && cur; i++) {
+                    const cand = findIn(cur);
+                    if (cand) return cand;
+                    cur = cur.parentElement;
+                }
+                const form = el.closest('form');
+                if (form) {
+                    const cand = findIn(form);
+                    if (cand) return cand;
+                }
+                // fallback page-level (least preferred)
+                return findIn(document);
+            }, handle);
+            return submitInfo;
+        } catch {
+            return null;
+        }
     }
 
     async initialize() {
@@ -28,45 +118,80 @@ class RobustFormProcessor {
         });
     }
 
-    async humanLikeType(selector, text) {
+    async humanLikeType(selector, text, frame = null) {
+        const targetFrame = frame || this.page;
+        const safe = this.resolveSelector(selector);
+        
         try {
-            // Focus on the input first
-            await this.page.focus(selector);
-            await this.page.waitForTimeout(500);
+            // First try to make element visible and scroll into view
+            await targetFrame.evaluate((sel) => {
+                const el = document.querySelector(sel);
+                if (el) {
+                    // Force visibility
+                    el.style.display = '';
+                    el.style.visibility = 'visible';
+                    el.style.opacity = '1';
+                    // Scroll into view
+                    el.scrollIntoView({ behavior: 'instant', block: 'center' });
+                    // Remove disabled/readonly
+                    el.removeAttribute('disabled');
+                    el.removeAttribute('readonly');
+                }
+            }, safe).catch(() => {});
             
-            // Clear the input first
-            await this.page.fill(selector, '');
-            await this.page.waitForTimeout(200);
+            await targetFrame.waitForTimeout(300);
             
-            // Type with human-like delays
+            // Focus and clear
+            await targetFrame.focus(safe);
+            await targetFrame.fill(safe, '');
+            await targetFrame.waitForTimeout(100);
+            
+            // Type with moderate speed to avoid captcha
             for (let i = 0; i < text.length; i++) {
-                await this.page.keyboard.type(text[i]);
-                // Random delay between keystrokes (50-150ms)
-                const delay = Math.floor(Math.random() * 100) + 50;
-                await this.page.waitForTimeout(delay);
+                await targetFrame.keyboard.type(text[i]);
+                await targetFrame.waitForTimeout(20 + Math.random() * 30); // 20-50ms per keystroke
             }
-            
-            // Sometimes pause mid-typing (human behavior)
-            if (Math.random() > 0.7) {
-                await this.page.waitForTimeout(Math.floor(Math.random() * 500) + 300);
-            }
-            
-            await this.page.waitForTimeout(200);
+            await targetFrame.waitForTimeout(100);
             
             // Verify the text was typed correctly
-            const currentValue = await this.page.inputValue(selector);
+            const currentValue = await targetFrame.inputValue(safe);
             if (currentValue !== text) {
                 console.log(chalk.yellow(`      ⚠️  Typing verification failed. Expected: "${text}", Got: "${currentValue}"`));
-                // Try to retype
-                await this.page.fill(selector, '');
-                await this.page.waitForTimeout(200);
-                await this.page.fill(selector, text);
-                console.log(chalk.blue(`      🔄 Retyped: "${text}"`));
+                // Try JS fallback
+                await targetFrame.evaluate((sel, val) => {
+                    const el = document.querySelector(sel);
+                    if (el) {
+                        el.value = val;
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }, safe, text);
+                console.log(chalk.blue(`      🔄 Retyped with JS fallback: "${text}"`));
             }
             
         } catch (error) {
             console.log(chalk.yellow(`⚠️  Could not type in ${selector}: ${error.message}`));
-            throw error;
+            // Final JS fallback
+            try {
+                await targetFrame.evaluate((sel, val) => {
+                    const el = document.querySelector(sel);
+                    if (el) {
+                        el.style.display = '';
+                        el.style.visibility = 'visible';
+                        el.style.opacity = '1';
+                        el.scrollIntoView({ behavior: 'instant', block: 'center' });
+                        el.removeAttribute('disabled');
+                        el.removeAttribute('readonly');
+                        el.value = val;
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }, safe, text);
+                console.log(chalk.green(`      ✅ Typed with JS fallback: "${text}"`));
+            } catch (fallbackError) {
+                console.log(chalk.red(`      ❌ All typing methods failed for ${selector}`));
+                throw error;
+            }
         }
     }
 
@@ -237,6 +362,8 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
         console.log(chalk.blue(`   🖱️  Clicking opt-in button: "${buttonInfo.text}"`));
         
         try {
+            const currentUrl = this.page.url();
+            
             // Try multiple methods to click the button
             const methods = [
                 { name: 'Direct Click', fn: () => this.page.click(buttonInfo.selector, { timeout: 5000 }) },
@@ -257,6 +384,57 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
                     console.log(chalk.blue(`      Method ${i + 1}: ${method.name}...`));
                     await method.fn();
                     console.log(chalk.green(`      ✅ Button clicked with ${method.name}!`));
+                    
+                    // Check if navigation happened
+                    await this.page.waitForTimeout(2000);
+                    const newUrl = this.page.url();
+                    if (newUrl !== currentUrl) {
+                        console.log(chalk.blue(`   🔄 Navigation detected: ${currentUrl} → ${newUrl}`));
+                        console.log(chalk.blue(`   🔍 Looking for another opt-in button on new page...`));
+                        
+                        // Wait for new page to load
+                        await this.page.waitForLoadState('domcontentloaded').catch(() => {});
+                        await this.page.waitForTimeout(2000);
+                        
+                        // Look for another button on the new page
+                        const secondButton = await this.findOptInButtonWithAI();
+                        if (secondButton) {
+                            console.log(chalk.blue(`   🎯 Found second opt-in button: "${secondButton.text}"`));
+                            console.log(chalk.blue(`   🖱️  Clicking second button...`));
+                            
+                            // Click the second button (which should open popup) - try multiple methods
+                            let secondSuccess = false;
+                            try {
+                                await this.page.click(secondButton.selector, { timeout: 5000 });
+                                console.log(chalk.green(`   ✅ Second button clicked with Direct Click!`));
+                                secondSuccess = true;
+                            } catch (e1) {
+                                console.log(chalk.yellow(`   ⚠️  Direct click failed: ${e1.message}`));
+                                try {
+                                    await this.page.click(secondButton.selector, { force: true, timeout: 5000 });
+                                    console.log(chalk.green(`   ✅ Second button clicked with Force Click!`));
+                                    secondSuccess = true;
+                                } catch (e2) {
+                                    console.log(chalk.yellow(`   ⚠️  Force click failed: ${e2.message}`));
+                                    try {
+                                        await this.page.evaluate((sel) => {
+                                            const btn = document.querySelector(sel);
+                                            if (btn) btn.click();
+                                        }, secondButton.selector);
+                                        console.log(chalk.green(`   ✅ Second button clicked with JS Click!`));
+                                        secondSuccess = true;
+                                    } catch (e3) {
+                                        console.log(chalk.red(`   ❌ All click methods failed for second button`));
+                                    }
+                                }
+                            }
+                            
+                            if (secondSuccess) {
+                                await this.page.waitForTimeout(2000);
+                            }
+                        }
+                    }
+                    
                     return true;
                 } catch (error) {
                     console.log(chalk.yellow(`      ⚠️  ${method.name} failed: ${error.message}`));
@@ -299,11 +477,11 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
                 '[class*="form"]'
             ];
             
-            // Try each selector with a longer timeout
+            // Try each selector with shorter timeout
             for (const selector of popupSelectors) {
                 try {
                     console.log(chalk.gray(`      Checking for: ${selector}`));
-                    await this.page.waitForSelector(selector, { timeout: 3000 });
+                    await this.page.waitForSelector(selector, { timeout: 1000 });
                     
                     // Verify the element is actually visible and contains form elements
                     const isVisible = await this.page.evaluate((sel) => {
@@ -343,6 +521,44 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
             
             if (newForms > 0) {
                 console.log(chalk.green(`   ✅ Found ${newForms} visible form(s) on page`));
+                return true;
+            }
+            
+            // Check for any visible input fields that appeared
+            console.log(chalk.blue('   🔍 Checking for visible input fields...'));
+            const visibleInputs = await this.page.evaluate(() => {
+                const inputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"]');
+                const visibleInputs = Array.from(inputs).filter(input => {
+                    const style = window.getComputedStyle(input);
+                    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0' && input.offsetParent !== null;
+                });
+                return visibleInputs.length;
+            });
+            
+            if (visibleInputs > 0) {
+                console.log(chalk.green(`   ✅ Found ${visibleInputs} visible input field(s) on page`));
+                return true;
+            }
+            
+            // Check for any elements with popup-related classes or IDs
+            console.log(chalk.blue('   🔍 Checking for popup-related elements...'));
+            const popupElements = await this.page.evaluate(() => {
+                const elements = document.querySelectorAll('*');
+                let popupCount = 0;
+                elements.forEach(el => {
+                    const className = el.className?.toLowerCase() || '';
+                    const id = el.id?.toLowerCase() || '';
+                    if (className.includes('popup') || className.includes('modal') || 
+                        id.includes('popup') || id.includes('modal') ||
+                        className.includes('overlay') || className.includes('dialog')) {
+                        popupCount++;
+                    }
+                });
+                return popupCount;
+            });
+            
+            if (popupElements > 0) {
+                console.log(chalk.green(`   ✅ Found ${popupElements} popup-related element(s)!`));
                 return true;
             }
             
@@ -640,6 +856,118 @@ Which button is most likely to OPEN a popup/modal email opt-in form? Look for st
         return formState;
     }
 
+    async analyzePopupWithAI(popupContent) {
+        console.log(chalk.blue('   🤖 Analyzing popup content with DeepSeek AI...'));
+        
+        try {
+            const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${this.deepseekApiKey}`
+                },
+                body: JSON.stringify({
+                    model: 'deepseek-chat',
+                    messages: [
+                        {
+                            role: 'system',
+                            content: `You are an expert at analyzing popup forms and identifying all form fields and submit buttons.
+
+Your task is to analyze the popup content and identify:
+1. Email input fields
+2. Name input fields (first name, last name, full name)
+3. Phone input fields
+4. Submit buttons
+
+Return ONLY a JSON object with this structure:
+{
+  "formFields": {
+    "emailInputs": [
+      {
+        "selector": "exact CSS selector",
+        "placeholder": "placeholder text",
+        "name": "name attribute",
+        "id": "id attribute",
+        "type": "input type"
+      }
+    ],
+    "textInputs": [
+      {
+        "selector": "exact CSS selector", 
+        "placeholder": "placeholder text",
+        "name": "name attribute",
+        "id": "id attribute",
+        "type": "input type",
+        "fieldType": "first_name|last_name|full_name|other"
+      }
+    ],
+    "phoneInputs": [
+      {
+        "selector": "exact CSS selector",
+        "placeholder": "placeholder text", 
+        "name": "name attribute",
+        "id": "id attribute",
+        "type": "input type"
+      }
+    ],
+    "submitButtons": [
+      {
+        "selector": "exact CSS selector",
+        "text": "button text",
+        "type": "button type",
+        "id": "id attribute"
+      }
+    ]
+  }
+}
+
+IMPORTANT: 
+- Look for ALL input fields, not just email ones
+- Include name fields (first name, last name, full name)
+- Include phone fields
+- Include ALL submit buttons (button, input[type="submit"], etc.)
+- Use exact CSS selectors that will work with Playwright
+- If no fields found, return empty arrays`
+                        },
+                        {
+                            role: 'user',
+                            content: `Analyze this popup content and find all form fields and submit buttons:
+
+${JSON.stringify(popupContent, null, 2)}
+
+Find ALL input fields and submit buttons in this popup.`
+                        }
+                    ],
+                    temperature: 0.1,
+                    max_tokens: 1000
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`DeepSeek API error: ${response.status} ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            const aiResponse = data.choices[0].message.content.trim();
+            
+            // Parse AI response
+            let cleanResponse = aiResponse.trim();
+            if (cleanResponse.startsWith('```json')) {
+                cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+            } else if (cleanResponse.startsWith('```')) {
+                cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+            }
+            
+            const aiData = JSON.parse(cleanResponse);
+            console.log(chalk.green(`   ✅ AI analysis successful!`));
+            return aiData;
+            
+        } catch (error) {
+            console.log(chalk.yellow(`   ⚠️  AI analysis failed: ${error.message}`));
+            return null;
+        }
+    }
+
     async analyzeFormChangesWithAI(beforeState, afterState, url) {
         console.log(chalk.blue('   🤖 Analyzing form changes with DeepSeek AI...'));
         
@@ -787,20 +1115,42 @@ Was the email opt-in successful based on form field disappearance or success mes
     }
 
     generateRandomPhoneNumber() {
-        // Generate a random US phone number
-        const areaCode = Math.floor(Math.random() * 900) + 100; // 100-999
-        const exchange = Math.floor(Math.random() * 900) + 100; // 100-999
-        const number = Math.floor(Math.random() * 9000) + 1000; // 1000-9999
-        return `${areaCode}-${exchange}-${number}`;
+        // Generate both US and UK phone numbers
+        const usAreaCode = Math.floor(Math.random() * 900) + 100; // 100-999
+        const usExchange = Math.floor(Math.random() * 900) + 100; // 100-999
+        const usNumber = Math.floor(Math.random() * 9000) + 1000; // 1000-9999
+        const usPhone = `${usAreaCode}-${usExchange}-${usNumber}`;
+        
+        // Use the specific UK phone number provided
+        const ukPhone = '+447410221100';
+        
+        // Return both formats
+        return {
+            us: usPhone,
+            uk: ukPhone,
+            primary: usPhone // Default to US format
+        };
     }
 
     async processSite(url, email = 'bill.oscar@gmail.com', firstName = 'Bill', lastName = 'Oscar') {
         const phoneNumber = this.generateRandomPhoneNumber();
+        let currentFrame = this.page; // Track current frame context
         
         console.log(chalk.cyan(`\n🎯 Processing: ${url}`));
         console.log(chalk.blue(`📧 Using email: ${email}`));
         console.log(chalk.blue(`👤 Using name: ${firstName} ${lastName}`));
-        console.log(chalk.blue(`📱 Using phone: ${phoneNumber}`));
+        console.log(chalk.blue(`📱 Using phone: ${phoneNumber.primary} (US) / ${phoneNumber.uk} (UK)`));
+        
+        // Check pattern library for known patterns
+        const matchedPatterns = matchPatterns(url, '');
+        if (matchedPatterns.length > 0) {
+            console.log(chalk.magenta(`\n📚 Pattern Library Match Found!`));
+            const topMatch = matchedPatterns[0];
+            console.log(chalk.magenta(`   Pattern: ${topMatch.pattern.name}`));
+            console.log(chalk.magenta(`   Reason: ${topMatch.reason}`));
+            console.log(chalk.magenta(`   Success Rate: ${topMatch.pattern.stats.successRate}% (${topMatch.pattern.stats.successfulAttempts}/${topMatch.pattern.stats.totalAttempts})`));
+            console.log(chalk.gray(`   Description: ${topMatch.pattern.description}`));
+        }
         
         const siteResult = {
             url,
@@ -811,7 +1161,8 @@ Was the email opt-in successful based on form field disappearance or success mes
             success: false,
             status: 'unknown',
             message: '',
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
+            patternUsed: matchedPatterns.length > 0 ? matchedPatterns[0].pattern.id : 'generic'
         };
         
         try {
@@ -837,7 +1188,7 @@ Was the email opt-in successful based on form field disappearance or success mes
             const totalForms = await this.page.evaluate(() => document.querySelectorAll('form').length);
             console.log(chalk.gray(`   📊 Total forms on page: ${totalForms}`));
             
-            const forms = await this.page.evaluate(() => {
+            let forms = await this.page.evaluate(() => {
                 const foundForms = [];
                 
                 document.querySelectorAll('form').forEach((form, index) => {
@@ -896,9 +1247,15 @@ Was the email opt-in successful based on form field disappearance or success mes
                 return foundForms;
             });
             
-            // If NO forms exist, look for popup trigger buttons
-            if (forms.length === 0) {
-                console.log(chalk.blue('   ℹ️  No existing forms found, looking for popup trigger buttons...'));
+            // If NO forms exist OR all forms are hidden, look for popup trigger buttons
+            const hasVisibleForms = forms.some(form => 
+                form.emailInputs.some(input => input.visible) || 
+                form.textInputs.some(input => input.visible) ||
+                form.phoneInputs.some(input => input.visible)
+            );
+            
+            if (forms.length === 0 || !hasVisibleForms) {
+                console.log(chalk.blue('   ℹ️  No visible forms found, looking for popup trigger buttons...'));
                 
                 const optInButton = await this.findOptInButtonWithAI();
                 
@@ -907,11 +1264,12 @@ Was the email opt-in successful based on form field disappearance or success mes
                     const buttonClicked = await this.clickOptInButton(optInButton);
                     
                     if (buttonClicked) {
+                        await this.closeCookieBanners();
                         // Wait for popup form to appear
                         const popupAppeared = await this.waitForPopupForm();
                         if (popupAppeared) {
                             console.log(chalk.green('   ✅ Popup form appeared after clicking button!'));
-                            await this.page.waitForTimeout(2000); // Wait for form to fully load
+                            await this.page.waitForTimeout(1000); // Reduced wait time
                             
                             // Re-scan for forms after popup appeared
                             console.log(chalk.blue('   🔍 Re-scanning for forms after popup...'));
@@ -919,6 +1277,124 @@ Was the email opt-in successful based on form field disappearance or success mes
                             // Debug: Check total forms after popup
                             const totalFormsAfter = await this.page.evaluate(() => document.querySelectorAll('form').length);
                             console.log(chalk.gray(`   📊 Total forms after popup: ${totalFormsAfter}`));
+                            
+                            // Also check for any visible input fields
+                            const visibleInputs = await this.page.evaluate(() => {
+                                const inputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"]');
+                                return Array.from(inputs).filter(input => input.offsetParent !== null).length;
+                            });
+                            console.log(chalk.gray(`   📊 Visible inputs after popup: ${visibleInputs}`));
+                            
+                            // Check for iframes that might contain the popup
+                            const iframes = await this.page.evaluate(() => {
+                                const iframes = document.querySelectorAll('iframe');
+                                return iframes.length;
+                            });
+                            console.log(chalk.gray(`   📊 Iframes found: ${iframes}`));
+                            
+                            // If there are iframes, try to access the popup form inside them
+                            if (iframes > 0) {
+                                console.log(chalk.blue('   🔍 Checking iframes for popup forms...'));
+                                
+                                try {
+                                    // Get all iframe elements
+                                    const iframeElements = await this.page.$$('iframe');
+                                    
+                                    for (let i = 0; i < iframeElements.length; i++) {
+                                        try {
+                                            console.log(chalk.gray(`      Checking iframe ${i + 1}...`));
+                                            
+                                            // Get the iframe's content
+                                            const iframeContent = await iframeElements[i].contentFrame();
+                                            
+                                            if (iframeContent) {
+                                                // Check for forms in the iframe
+                                                const iframeForms = await iframeContent.evaluate(() => {
+                                                    const forms = document.querySelectorAll('form');
+                                                    const visibleForms = Array.from(forms).filter(form => {
+                                                        const style = window.getComputedStyle(form);
+                                                        return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+                                                    });
+                                                    return visibleForms.length;
+                                                });
+                                                
+                                                console.log(chalk.gray(`         Forms in iframe ${i + 1}: ${iframeForms}`));
+                                                
+                                                if (iframeForms > 0) {
+                                                    console.log(chalk.green(`   ✅ Found ${iframeForms} form(s) in iframe ${i + 1}!`));
+                                                    
+                                                    // Switch to iframe context for form processing
+                                                    const iframeFormDetails = await iframeContent.evaluate(() => {
+                                                        const foundForms = [];
+                                                        
+                                                        document.querySelectorAll('form').forEach((form, index) => {
+                                                            const emailInputs = form.querySelectorAll('input[type="email"], input[name*="email"], input[id*="email"], input[placeholder*="email"]');
+                                                            const textInputs = form.querySelectorAll('input[type="text"]');
+                                                            const phoneInputs = form.querySelectorAll('input[type="tel"], input[name*="phone"], input[id*="phone"], input[placeholder*="phone"]');
+                                                            const submitButtons = form.querySelectorAll('button, input[type="submit"], input[type="button"]');
+                                                            
+                                                            if (emailInputs.length > 0 || textInputs.length > 0 || phoneInputs.length > 0) {
+                                                                foundForms.push({
+                                                                    index,
+                                                                    emailInputs: Array.from(emailInputs).map(input => ({
+                                                                        selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                                                        placeholder: input.placeholder,
+                                                                        name: input.name,
+                                                                        id: input.id,
+                                                                        type: input.type,
+                                                                        value: input.value,
+                                                                        visible: input.offsetParent !== null
+                                                                    })),
+                                                                    textInputs: Array.from(textInputs).map(input => ({
+                                                                        selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                                                        placeholder: input.placeholder,
+                                                                        name: input.name,
+                                                                        id: input.id,
+                                                                        type: input.type,
+                                                                        value: input.value,
+                                                                        visible: input.offsetParent !== null
+                                                                    })),
+                                                                    phoneInputs: Array.from(phoneInputs).map(input => ({
+                                                                        selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                                                        placeholder: input.placeholder,
+                                                                        name: input.name,
+                                                                        id: input.id,
+                                                                        type: input.type,
+                                                                        value: input.value,
+                                                                        visible: input.offsetParent !== null
+                                                                    })),
+                                                                    submitButtons: Array.from(submitButtons).map(button => ({
+                                                                        selector: button.id ? `#${button.id}` : button.tagName.toLowerCase(),
+                                                                        text: button.textContent?.trim(),
+                                                                        type: button.type,
+                                                                        value: button.value,
+                                                                        className: button.className,
+                                                                        visible: button.offsetParent !== null
+                                                                    })),
+                                                                    isSubscriptionForm: true
+                                                                });
+                                                            }
+                                                        });
+                                                        
+                                                        return foundForms;
+                                                    });
+                                                    
+                                                    if (iframeFormDetails.length > 0) {
+                                                        forms = iframeFormDetails;
+                                                        currentFrame = iframeContent; // Switch to iframe context
+                                                        console.log(chalk.green(`   ✅ Found ${iframeFormDetails.length} form(s) in iframe!`));
+                                                        break; // Found forms in this iframe, stop checking others
+                                                    }
+                                                }
+                                            }
+                                        } catch (iframeError) {
+                                            console.log(chalk.yellow(`      ⚠️  Could not access iframe ${i + 1}: ${iframeError.message}`));
+                                        }
+                                    }
+                                } catch (error) {
+                                    console.log(chalk.yellow(`   ⚠️  Error checking iframes: ${error.message}`));
+                                }
+                            }
                             
                             const newForms = await this.page.evaluate(() => {
                                 const foundForms = [];
@@ -989,51 +1465,351 @@ Was the email opt-in successful based on form field disappearance or success mes
                             });
                             
                             if (newForms.length > 0) {
-                                forms.push(...newForms);
-                                console.log(chalk.green(`   ✅ Found ${newForms.length} form(s) after popup!`));
+                                // Filter to only visible forms in the popup
+                                const visibleForms = newForms.filter(form => 
+                                    form.emailInputs.some(input => input.visible) || 
+                                    form.textInputs.some(input => input.visible) ||
+                                    form.phoneInputs.some(input => input.visible)
+                                );
+                                
+                                if (visibleForms.length > 0) {
+                                    forms = visibleForms; // Replace with only visible forms
+                                    console.log(chalk.green(`   ✅ Found ${visibleForms.length} visible form(s) in popup!`));
+                                } else {
+                                    console.log(chalk.yellow('   ⚠️  No visible forms in popup, using AI to analyze popup content...'));
+                                    
+                                    // Use AI to analyze the popup content and find all form fields
+                                    const popupContent = await this.page.evaluate(() => {
+                                        // Get all visible elements in the popup area
+                                        const allElements = document.querySelectorAll('*');
+                                        const visibleElements = Array.from(allElements).filter(el => {
+                                            const rect = el.getBoundingClientRect();
+                                            const isVisible = el.offsetParent !== null;
+                                            const isInViewport = rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;
+                                            return isVisible && isInViewport;
+                                        });
+                                        
+                                        return visibleElements.map(el => ({
+                                            tag: el.tagName.toLowerCase(),
+                                            text: el.textContent?.trim().substring(0, 100),
+                                            className: el.className,
+                                            id: el.id,
+                                            type: el.type,
+                                            name: el.name,
+                                            placeholder: el.placeholder,
+                                            value: el.value,
+                                            href: el.href
+                                        })).filter(el => 
+                                            el.tag === 'input' || 
+                                            el.tag === 'button' || 
+                                            el.tag === 'form' ||
+                                            (el.text && el.text.length > 0 && el.text.length < 50)
+                                        );
+                                    });
+                                    
+                                    console.log(chalk.gray(`   📊 Found ${popupContent.length} elements in popup`));
+                                    
+                                    // Use DeepSeek to analyze the popup content
+                                    const aiAnalysis = await this.analyzePopupWithAI(popupContent);
+                                    
+                                    if (aiAnalysis && aiAnalysis.formFields) {
+                                        console.log(chalk.green(`   ✅ AI found form fields:`, JSON.stringify(aiAnalysis.formFields, null, 2)));
+                                        
+                                        // Create a virtual form from AI analysis
+                                        const virtualForm = {
+                                            index: 0,
+                                            emailInputs: aiAnalysis.formFields.emailInputs || [],
+                                            textInputs: aiAnalysis.formFields.textInputs || [],
+                                            phoneInputs: aiAnalysis.formFields.phoneInputs || [],
+                                            submitButtons: aiAnalysis.formFields.submitButtons || [],
+                                            isSubscriptionForm: true
+                                        };
+                                        
+                                        forms = [virtualForm];
+                                        console.log(chalk.green(`   ✅ Created virtual form from AI analysis!`));
+                                    } else {
+                                        console.log(chalk.yellow('   ⚠️  AI analysis failed, falling back to standalone input detection...'));
+                                        
+                                        // Look for standalone input fields (not in forms)
+                                        console.log(chalk.blue('   🔍 Looking for standalone input fields...'));
+                                        
+                                        const standaloneInputs = await this.page.evaluate(() => {
+                                        const inputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"], input[name*="email"], input[placeholder*="email"]');
+                                        const standaloneInputs = Array.from(inputs).filter(input => !input.closest('form'));
+                                        
+                                        console.log('Standalone inputs found:', standaloneInputs.length);
+                                        
+                                        if (standaloneInputs.length > 0) {
+                                            // Create a virtual form from standalone inputs
+                                            const emailInputs = standaloneInputs.filter(input => 
+                                                input.type === 'email' || 
+                                                input.name?.toLowerCase().includes('email') || 
+                                                input.placeholder?.toLowerCase().includes('email')
+                                            );
+                                            
+                                            const textInputs = standaloneInputs.filter(input => 
+                                                input.type === 'text' && 
+                                                !input.name?.toLowerCase().includes('email') &&
+                                                !input.placeholder?.toLowerCase().includes('email')
+                                            );
+                                            
+                                            const phoneInputs = standaloneInputs.filter(input => 
+                                                input.type === 'tel' || 
+                                                input.name?.toLowerCase().includes('phone') || 
+                                                input.placeholder?.toLowerCase().includes('phone')
+                                            );
+                                            
+                                            // Look for submit buttons near these inputs
+                                            const submitButtons = document.querySelectorAll('button, input[type="submit"], input[type="button"]');
+                                            const nearbyButtons = Array.from(submitButtons).filter(button => {
+                                                const rect = button.getBoundingClientRect();
+                                                return Array.from(standaloneInputs).some(input => {
+                                                    const inputRect = input.getBoundingClientRect();
+                                                    const distance = Math.sqrt(
+                                                        Math.pow(rect.left - inputRect.left, 2) + 
+                                                        Math.pow(rect.top - inputRect.top, 2)
+                                                    );
+                                                    return distance < 500; // Within 500px
+                                                });
+                                            });
+                                            
+                                            if (emailInputs.length > 0 || textInputs.length > 0 || phoneInputs.length > 0) {
+                                                return [{
+                                                    index: 0,
+                                                    emailInputs: emailInputs.map(input => ({
+                                                        selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                                        placeholder: input.placeholder,
+                                                        name: input.name,
+                                                        id: input.id,
+                                                        type: input.type,
+                                                        value: input.value
+                                                    })),
+                                                    textInputs: textInputs.map(input => ({
+                                                        selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                                        placeholder: input.placeholder,
+                                                        name: input.name,
+                                                        id: input.id,
+                                                        type: input.type,
+                                                        value: input.value
+                                                    })),
+                                                    phoneInputs: phoneInputs.map(input => ({
+                                                        selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
+                                                        placeholder: input.placeholder,
+                                                        name: input.name,
+                                                        id: input.id,
+                                                        type: input.type,
+                                                        value: input.value
+                                                    })),
+                                                    submitButtons: nearbyButtons.map(button => ({
+                                                        selector: button.id ? `#${button.id}` : button.tagName.toLowerCase(),
+                                                        text: button.textContent?.trim(),
+                                                        type: button.type,
+                                                        value: button.value,
+                                                        className: button.className
+                                                    })),
+                                                    isSubscriptionForm: true
+                                                }];
+                                            }
+                                        }
+                                        
+                                        return [];
+                                    });
+                                    
+                                    if (standaloneInputs.length > 0) {
+                                        forms = standaloneInputs; // Replace with standalone inputs
+                                        console.log(chalk.green(`   ✅ Found ${standaloneInputs.length} standalone input group(s) after popup!`));
+                                    } else {
+                                        console.log(chalk.red('   ❌ No forms or inputs found in popup'));
+                                        return { success: false, message: 'No forms found in popup' };
+                                    }
+                                }
+                                    }
                             } else {
                                 // If no forms found, look for standalone input fields (not in forms)
                                 console.log(chalk.blue('   🔍 No forms found, looking for standalone input fields...'));
                                 
+                            // Wait a bit more for any dynamic content to load
+                            await this.page.waitForTimeout(500);
+                            
+                            // Debug: Check what's actually on the page
+                            const pageDebug = await this.page.evaluate(() => {
+                                const allInputs = document.querySelectorAll('input');
+                                const visibleInputs = Array.from(allInputs).filter(input => input.offsetParent !== null);
+                                const allButtons = document.querySelectorAll('button, input[type="submit"], input[type="button"]');
+                                const visibleButtons = Array.from(allButtons).filter(button => button.offsetParent !== null);
+                                
+                                return {
+                                    totalInputs: allInputs.length,
+                                    visibleInputs: visibleInputs.length,
+                                    totalButtons: allButtons.length,
+                                    visibleButtons: visibleButtons.length,
+                                    inputDetails: visibleInputs.map(input => ({
+                                        type: input.type,
+                                        name: input.name,
+                                        placeholder: input.placeholder,
+                                        id: input.id,
+                                        value: input.value
+                                    })),
+                                    buttonDetails: visibleButtons.map(button => ({
+                                        tag: button.tagName,
+                                        text: button.textContent?.trim(),
+                                        type: button.type,
+                                        id: button.id
+                                    }))
+                                };
+                            });
+                            
+                            console.log(chalk.gray(`   📊 Page debug:`, JSON.stringify(pageDebug, null, 2)));
+                            
+                            // Check if we found enough fields - if not, use AI analysis
+                            const totalFields = forms.reduce((sum, form) => 
+                                sum + form.emailInputs.length + form.textInputs.length + form.phoneInputs.length + form.submitButtons.length, 0);
+                            
+                            console.log(chalk.gray(`   📊 Total fields found: ${totalFields}`));
+                            console.log(chalk.gray(`   📊 Forms: ${forms.length}`));
+                            
+                            if (totalFields < 3) { // Need at least email + name + submit button
+                                console.log(chalk.blue('   🤖 Not enough fields found, using AI to analyze popup content...'));
+                                
+                                const popupContent = await this.page.evaluate(() => {
+                                    // Get all visible elements in the popup area
+                                    const allElements = document.querySelectorAll('*');
+                                    const visibleElements = Array.from(allElements).filter(el => {
+                                        const rect = el.getBoundingClientRect();
+                                        const isVisible = el.offsetParent !== null;
+                                        const isInViewport = rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;
+                                        return isVisible && isInViewport;
+                                    });
+                                    
+                                    return visibleElements.map(el => ({
+                                        tag: el.tagName.toLowerCase(),
+                                        text: el.textContent?.trim().substring(0, 100),
+                                        className: el.className,
+                                        id: el.id,
+                                        type: el.type,
+                                        name: el.name,
+                                        placeholder: el.placeholder,
+                                        value: el.value,
+                                        href: el.href
+                                    })).filter(el => 
+                                        el.tag === 'input' || 
+                                        el.tag === 'button' || 
+                                        el.tag === 'form' ||
+                                        (el.text && el.text.length > 0 && el.text.length < 50)
+                                    );
+                                });
+                                
+                                console.log(chalk.gray(`   📊 Found ${popupContent.length} elements in popup`));
+                                
+                                // Use DeepSeek to analyze the popup content
+                                const aiAnalysis = await this.analyzePopupWithAI(popupContent);
+                                
+                                if (aiAnalysis && aiAnalysis.formFields) {
+                                    console.log(chalk.green(`   ✅ AI found form fields:`, JSON.stringify(aiAnalysis.formFields, null, 2)));
+                                    
+                                    // Create a virtual form from AI analysis
+                                    const virtualForm = {
+                                        index: 0,
+                                        emailInputs: aiAnalysis.formFields.emailInputs || [],
+                                        textInputs: aiAnalysis.formFields.textInputs || [],
+                                        phoneInputs: aiAnalysis.formFields.phoneInputs || [],
+                                        submitButtons: aiAnalysis.formFields.submitButtons || [],
+                                        isSubscriptionForm: true
+                                    };
+                                    
+                                    forms = [virtualForm];
+                                    console.log(chalk.green(`   ✅ Created virtual form from AI analysis!`));
+                                } else {
+                                    console.log(chalk.yellow('   ⚠️  AI analysis failed, falling back to manual detection...'));
+                                }
+                            } else {
+                                console.log(chalk.green(`   ✅ Found enough fields (${totalFields}), proceeding with manual detection...`));
+                            }
+                            
+                            // If still no forms, try standalone input detection
+                            if (forms.length === 0) {
+                                console.log(chalk.yellow('   ⚠️  No forms found, trying standalone input detection...'));
+                                
                                 const standaloneInputs = await this.page.evaluate(() => {
-                                    const inputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"], input[name*="email"], input[placeholder*="email"]');
-                                    const standaloneInputs = Array.from(inputs).filter(input => !input.closest('form'));
+                                    // Get ALL input fields, not just email ones
+                                    const allInputs = document.querySelectorAll('input[type="email"], input[type="text"], input[type="tel"], input[type="password"], input[type="number"], input[name*="email"], input[placeholder*="email"], input[name*="name"], input[placeholder*="name"], input[name*="phone"], input[placeholder*="phone"]');
+                                    const standaloneInputs = Array.from(allInputs).filter(input => !input.closest('form'));
                                     
-                                    console.log('Standalone inputs found:', standaloneInputs.length);
+                                    console.log('All standalone inputs found:', standaloneInputs.length);
                                     
-                                    if (standaloneInputs.length > 0) {
-                                        // Create a virtual form from standalone inputs
-                                        const emailInputs = standaloneInputs.filter(input => 
+                                    // Also check for any input fields that might be in the popup area
+                                    const popupInputs = document.querySelectorAll('input');
+                                    const visiblePopupInputs = Array.from(popupInputs).filter(input => {
+                                        const rect = input.getBoundingClientRect();
+                                        const isVisible = input.offsetParent !== null;
+                                        const isInViewport = rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;
+                                        return isVisible && isInViewport && !input.closest('form');
+                                    });
+                                    
+                                    console.log('Visible popup inputs found:', visiblePopupInputs.length);
+                                    
+                                    // Use the larger set of inputs
+                                    const finalInputs = visiblePopupInputs.length > standaloneInputs.length ? visiblePopupInputs : standaloneInputs;
+                                    console.log('Using input set with', finalInputs.length, 'inputs');
+                                    
+                                    if (finalInputs.length > 0) {
+                                        // Create a virtual form from final inputs
+                                        const emailInputs = finalInputs.filter(input => 
                                             input.type === 'email' || 
                                             input.name?.toLowerCase().includes('email') || 
                                             input.placeholder?.toLowerCase().includes('email')
                                         );
                                         
-                                        const textInputs = standaloneInputs.filter(input => 
-                                            input.type === 'text' && 
+                                        const textInputs = finalInputs.filter(input => 
+                                            (input.type === 'text' || input.type === 'password' || input.type === 'number') && 
                                             !input.name?.toLowerCase().includes('email') &&
-                                            !input.placeholder?.toLowerCase().includes('email')
+                                            !input.placeholder?.toLowerCase().includes('email') &&
+                                            !input.name?.toLowerCase().includes('phone') &&
+                                            !input.placeholder?.toLowerCase().includes('phone')
                                         );
                                         
-                                        const phoneInputs = standaloneInputs.filter(input => 
+                                        const phoneInputs = finalInputs.filter(input => 
                                             input.type === 'tel' || 
                                             input.name?.toLowerCase().includes('phone') || 
                                             input.placeholder?.toLowerCase().includes('phone')
                                         );
                                         
-                                        // Look for submit buttons near these inputs
-                                        const submitButtons = document.querySelectorAll('button, input[type="submit"], input[type="button"]');
+                                        // Look for submit buttons near these inputs (within 1000px to be more inclusive)
+                                        const submitButtons = document.querySelectorAll('button, input[type="submit"], input[type="button"], a[href*="submit"], a[href*="send"]');
                                         const nearbyButtons = Array.from(submitButtons).filter(button => {
                                             const rect = button.getBoundingClientRect();
-                                            return Array.from(standaloneInputs).some(input => {
+                                            return Array.from(finalInputs).some(input => {
                                                 const inputRect = input.getBoundingClientRect();
                                                 const distance = Math.sqrt(
                                                     Math.pow(rect.left - inputRect.left, 2) + 
                                                     Math.pow(rect.top - inputRect.top, 2)
                                                 );
-                                                return distance < 500; // Within 500px
+                                                return distance < 1000; // Within 1000px
                                             });
                                         });
+                                        
+                                        console.log('Email inputs:', emailInputs.length);
+                                        console.log('Text inputs:', textInputs.length);
+                                        console.log('Phone inputs:', phoneInputs.length);
+                                        console.log('Nearby buttons:', nearbyButtons.length);
+                                        
+                                        // Debug: Log all found inputs
+                                        console.log('All found inputs:', standaloneInputs.map(input => ({
+                                            type: input.type,
+                                            name: input.name,
+                                            placeholder: input.placeholder,
+                                            id: input.id,
+                                            visible: input.offsetParent !== null
+                                        })));
+                                        
+                                        // Debug: Log all found buttons
+                                        console.log('All found buttons:', Array.from(document.querySelectorAll('button, input[type="submit"], input[type="button"], a')).map(button => ({
+                                            tag: button.tagName,
+                                            text: button.textContent?.trim(),
+                                            type: button.type,
+                                            href: button.href,
+                                            visible: button.offsetParent !== null
+                                        })));
                                         
                                         if (emailInputs.length > 0 || textInputs.length > 0 || phoneInputs.length > 0) {
                                             return [{
@@ -1044,7 +1820,8 @@ Was the email opt-in successful based on form field disappearance or success mes
                                                     name: input.name,
                                                     id: input.id,
                                                     type: input.type,
-                                                    value: input.value
+                                                    value: input.value,
+                                                    visible: input.offsetParent !== null
                                                 })),
                                                 textInputs: textInputs.map(input => ({
                                                     selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
@@ -1052,7 +1829,8 @@ Was the email opt-in successful based on form field disappearance or success mes
                                                     name: input.name,
                                                     id: input.id,
                                                     type: input.type,
-                                                    value: input.value
+                                                    value: input.value,
+                                                    visible: input.offsetParent !== null
                                                 })),
                                                 phoneInputs: phoneInputs.map(input => ({
                                                     selector: input.id ? `#${input.id}` : `input[name="${input.name}"]`,
@@ -1060,14 +1838,16 @@ Was the email opt-in successful based on form field disappearance or success mes
                                                     name: input.name,
                                                     id: input.id,
                                                     type: input.type,
-                                                    value: input.value
+                                                    value: input.value,
+                                                    visible: input.offsetParent !== null
                                                 })),
                                                 submitButtons: nearbyButtons.map(button => ({
                                                     selector: button.id ? `#${button.id}` : button.tagName.toLowerCase(),
                                                     text: button.textContent?.trim(),
                                                     type: button.type,
                                                     value: button.value,
-                                                    className: button.className
+                                                    className: button.className,
+                                                    visible: button.offsetParent !== null
                                                 })),
                                                 isSubscriptionForm: true
                                             }];
@@ -1078,9 +1858,10 @@ Was the email opt-in successful based on form field disappearance or success mes
                                 });
                                 
                                 if (standaloneInputs.length > 0) {
-                                    forms.push(...standaloneInputs);
+                                    forms = standaloneInputs; // Replace with standalone inputs
                                     console.log(chalk.green(`   ✅ Found ${standaloneInputs.length} standalone input group(s) after popup!`));
                                 }
+                            }
                             }
                         } else {
                             console.log(chalk.yellow('   ⚠️  No popup form detected after clicking button'));
@@ -1129,48 +1910,67 @@ Was the email opt-in successful based on form field disappearance or success mes
             
             let formFilled = false;
             
-            // Fill email input with human-like typing
+            // Fill email input with resilient strategy: try each detected email selector until one works
             if (form.emailInputs.length > 0) {
-                const emailInput = form.emailInputs[0];
-                console.log(chalk.blue(`      Typing email input: ${emailInput.selector}`));
-                
-                try {
-                    // First try to make the input visible if it's hidden
-                    await this.page.evaluate((selector) => {
-                        const input = document.querySelector(selector);
-                        if (input) {
-                            // Try to make it visible
-                            input.style.display = 'block';
-                            input.style.visibility = 'visible';
-                            input.style.opacity = '1';
-                            
-                            // Try to focus it
-                            input.focus();
-                            
-                            // Scroll it into view
-                            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    }, emailInput.selector);
-                    
-                    // Wait a bit for the element to become visible
-                    await this.page.waitForTimeout(1000);
-                    
-                    await this.humanLikeType(emailInput.selector, email);
-                    console.log(chalk.green('      ✅ Email typed with human-like behavior!'));
-                    formFilled = true;
-                } catch (error) {
-                    console.log(chalk.yellow(`      ⚠️  Could not type email input: ${error.message}`));
-                    
-                    // Try alternative approach - force click and type
+                for (const emailInput of form.emailInputs) {
+                    const safeSel = this.resolveSelector(emailInput.selector);
+                    console.log(chalk.blue(`      Typing email input: ${emailInput.selector}`));
                     try {
-                        console.log(chalk.blue('      🔄 Trying alternative approach...'));
-                        await this.page.click(emailInput.selector, { force: true });
-                        await this.page.waitForTimeout(500);
-                        await this.page.fill(emailInput.selector, email);
-                        console.log(chalk.green('      ✅ Email filled with alternative method!'));
+                        // Prefer locator-based visibility checks
+                        const locator = (currentFrame || this.page).locator(safeSel);
+                        await locator.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+                        // Try to ensure it's interactable
+                        await (currentFrame || this.page).evaluate((selector) => {
+                            const el = document.querySelector(selector);
+                            if (el) {
+                                el.style.display = 'block';
+                                el.style.visibility = 'visible';
+                                el.style.opacity = '1';
+                                el.scrollIntoView({ behavior: 'instant', block: 'center' });
+                                el.focus();
+                            }
+                        }, safeSel);
+                        await (currentFrame || this.page).waitForTimeout(200);
+                        
+                        await this.humanLikeType(safeSel, email, currentFrame);
+                        console.log(chalk.green('      ✅ Email typed with human-like behavior!'));
                         formFilled = true;
-                    } catch (altError) {
-                        console.log(chalk.yellow(`      ⚠️  Alternative approach also failed: ${altError.message}`));
+                        break;
+                    } catch (error) {
+                        console.log(chalk.yellow(`      ⚠️  Could not type email input (${emailInput.selector}): ${error.message}`));
+                        // Try alternative approach - force click and fill
+                        try {
+                            console.log(chalk.blue('      🔄 Trying alternative approach...'));
+                            await this.page.click(safeSel, { force: true, timeout: 2000 });
+                            await this.page.waitForTimeout(200);
+                            await this.page.fill(safeSel, email, { timeout: 2000 });
+                            console.log(chalk.green('      ✅ Email filled with alternative method!'));
+                            formFilled = true;
+                            break;
+                        } catch (altError) {
+                            console.log(chalk.yellow(`      ⚠️  Alternative approach also failed: ${altError.message}`));
+                        // Final fallback: set value via JS and dispatch events
+                        try {
+                            await (currentFrame || this.page).evaluate((selector, value) => {
+                                const el = document.querySelector(selector);
+                                if (el) {
+                                    el.value = value;
+                                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                            }, safeSel, email);
+                            // Verify
+                            const readBack = await (currentFrame || this.page).inputValue(safeSel).catch(() => '');
+                            console.log(chalk.gray(`      🔎 Readback after JS set: "${readBack}"`));
+                            if (readBack === email) {
+                                console.log(chalk.green('      ✅ Email set via JS fallback!'));
+                                formFilled = true;
+                                break;
+                            }
+                        } catch (jsSetErr) {
+                            console.log(chalk.yellow(`      ⚠️  JS set fallback failed: ${jsSetErr.message}`));
+                        }
+                        }
                     }
                 }
             }
@@ -1184,21 +1984,51 @@ Was the email opt-in successful based on form field disappearance or success mes
                     const lowerId = input.id?.toLowerCase();
                     const lowerPlaceholder = input.placeholder?.toLowerCase();
                     
-                    if (firstName && (lowerName?.includes('first') || lowerId?.includes('first') || lowerPlaceholder?.includes('first') || lowerName?.includes('fname'))) {
+                    if (firstName && (lowerName?.includes('first') || lowerId?.includes('first') || lowerPlaceholder?.includes('first') || lowerName?.includes('fname') || input.fieldType === 'first_name')) {
                         console.log(chalk.blue(`      Typing first name input: ${input.selector}`));
                         try {
-                            await this.humanLikeType(input.selector, firstName);
+                            await this.humanLikeType(input.selector, firstName, currentFrame);
                             console.log(chalk.green(`      ✅ First name typed: ${firstName}`));
                         } catch (error) {
                             console.log(chalk.yellow(`      ⚠️  Could not type first name: ${error.message}`));
                         }
-                    } else if (lastName && (lowerName?.includes('last') || lowerId?.includes('last') || lowerPlaceholder?.includes('last') || lowerName?.includes('lname'))) {
+                    } else if (lastName && (lowerName?.includes('last') || lowerId?.includes('last') || lowerPlaceholder?.includes('last') || lowerName?.includes('lname') || input.fieldType === 'last_name')) {
                         console.log(chalk.blue(`      Typing last name input: ${input.selector}`));
                         try {
-                            await this.humanLikeType(input.selector, lastName);
+                            await this.humanLikeType(input.selector, lastName, currentFrame);
                             console.log(chalk.green(`      ✅ Last name typed: ${lastName}`));
                         } catch (error) {
                             console.log(chalk.yellow(`      ⚠️  Could not type last name: ${error.message}`));
+                        }
+                    } else if (input.fieldType === 'full_name' || lowerName === 'name' || lowerPlaceholder?.includes('name')) {
+                        // Handle full name fields - use first name + last name
+                        console.log(chalk.blue(`      Typing full name input: ${input.selector}`));
+                        
+                        // Try multiple selector approaches
+                        const selectors = [
+                            input.selector,
+                            `input[name="${input.name}"]`,
+                            `input[type="text"][name="${input.name}"]`,
+                            `input[placeholder*="${input.placeholder}"]`
+                        ];
+                        
+                        let success = false;
+                        for (const selector of selectors) {
+                            try {
+                                console.log(chalk.gray(`         Trying selector: ${selector}`));
+                                const fullName = `${firstName} ${lastName}`.trim();
+                                await this.humanLikeType(selector, fullName, currentFrame);
+                                console.log(chalk.green(`      ✅ Full name typed: ${fullName}`));
+                                success = true;
+                                break;
+                            } catch (error) {
+                                console.log(chalk.gray(`         Failed with ${selector}: ${error.message}`));
+                                continue;
+                            }
+                        }
+                        
+                        if (!success) {
+                            console.log(chalk.yellow(`      ⚠️  Could not type full name with any selector`));
                         }
                     }
                 }
@@ -1210,11 +2040,41 @@ Was the email opt-in successful based on form field disappearance or success mes
                 
                 for (const input of form.phoneInputs) {
                     console.log(chalk.blue(`      Typing phone input: ${input.selector}`));
+                    
+                    // Try US format first
                     try {
-                        await this.humanLikeType(input.selector, phoneNumber);
-                        console.log(chalk.green(`      ✅ Phone typed: ${phoneNumber}`));
+                        await this.humanLikeType(input.selector, phoneNumber.us, currentFrame);
+                        console.log(chalk.green(`      ✅ Phone typed (US): ${phoneNumber.us}`));
+                        
+                        // Check if form refreshed after US format (common with UK sites)
+                        await this.page.waitForTimeout(2000);
+                        const currentValue = await this.page.inputValue(input.selector).catch(() => '');
+                        if (currentValue !== phoneNumber.us) {
+                            console.log(chalk.yellow(`      🔄 Form refreshed after US format, trying UK format...`));
+                            await this.humanLikeType(input.selector, phoneNumber.uk, currentFrame);
+                            console.log(chalk.green(`      ✅ Phone typed (UK): ${phoneNumber.uk}`));
+                        }
                     } catch (error) {
-                        console.log(chalk.yellow(`      ⚠️  Could not type phone: ${error.message}`));
+                        console.log(chalk.yellow(`      ⚠️  US format failed, trying UK format...`));
+                        
+                        // Try UK format if US fails
+                        try {
+                            await this.humanLikeType(input.selector, phoneNumber.uk, currentFrame);
+                            console.log(chalk.green(`      ✅ Phone typed (UK): ${phoneNumber.uk}`));
+                        } catch (ukError) {
+                            console.log(chalk.yellow(`      ⚠️  Could not type phone: ${ukError.message}`));
+                        }
+                    }
+                    
+                    // For UK sites, also try UK format even if US worked (in case form validation expects UK format)
+                    if (url.includes('.au') || url.includes('.uk') || url.includes('anthonyhammond')) {
+                        console.log(chalk.blue(`      🇬🇧 UK site detected, trying UK format as primary...`));
+                        try {
+                            await this.humanLikeType(input.selector, phoneNumber.uk, currentFrame);
+                            console.log(chalk.green(`      ✅ Phone typed (UK): ${phoneNumber.uk}`));
+                        } catch (ukError) {
+                            console.log(chalk.yellow(`      ⚠️  UK format also failed: ${ukError.message}`));
+                        }
                     }
                 }
             }
@@ -1222,46 +2082,82 @@ Was the email opt-in successful based on form field disappearance or success mes
             if (formFilled) {
                 // Wait a bit
                 await this.page.waitForTimeout(2000);
+                await this.closeCookieBanners();
                 
-                // Submit the form with fallback strategies
-                if (form.submitButtons.length > 0) {
-                    const submitButton = form.submitButtons[0];
-                    const submitSuccess = await this.submitFormWithFallbacks(submitButton);
-                    
-                    if (submitSuccess) {
-                        // Wait for response
-                        await this.page.waitForTimeout(5000);
-                        
-                        // Capture form state AFTER submission
-                        console.log(chalk.blue('   📸 Capturing form state AFTER submission...'));
-                        const afterState = await this.captureFormState();
-                        
-                        // Use AI to analyze the form changes
-                        const aiResult = await this.analyzeFormChangesWithAI(beforeState, afterState, url);
-                        
-                        // Analyze the result based on AI analysis
-                        console.log(chalk.cyan('   🔍 FINAL RESULT ANALYSIS:'));
-                        
-                        if (aiResult === 'SUCCESS') {
-                            console.log(chalk.green('   🎉 SUCCESS! AI detected form field disappearance or success messages!'));
-                            siteResult.status = 'success';
-                            siteResult.message = 'AI detected form field disappearance or success messages';
-                            siteResult.success = true;
-                        } else if (aiResult === 'FAILED') {
-                            console.log(chalk.red('   ❌ FAILED! AI detected no form changes or error messages!'));
-                            siteResult.status = 'failed';
-                            siteResult.message = 'AI detected no form changes or error messages';
+                // Submit the form, preferring the submit nearest to the filled email input
+                let submitSuccess = false;
+                if (form.emailInputs.length > 0) {
+                    // Try each email input until we find one with a nearby submit button
+                    for (const emailInput of form.emailInputs) {
+                        const emailSel = this.resolveSelector(emailInput.selector);
+                        console.log(chalk.gray(`   🔍 Looking for submit button near: ${emailSel}`));
+                        const nearest = await this.findNearestSubmitForSelector(emailSel, currentFrame);
+                        if (nearest?.selector) {
+                            console.log(chalk.blue(`   Submitting form (nearest to email): ${nearest.text || nearest.selector}`));
+                            submitSuccess = await this.submitFormWithFallbacks({ selector: nearest.selector, text: nearest.text || '' });
+                            if (submitSuccess) break;
                         } else {
-                            console.log(chalk.yellow('   ❓ UNCLEAR! AI could not determine result from form changes.'));
-                            siteResult.status = 'unclear';
-                            siteResult.message = 'AI could not determine result from form changes';
+                            console.log(chalk.yellow(`   ⚠️  No submit button found near: ${emailSel}`));
+                        }
+                    }
+                }
+                
+                // Fallback: try AI submit buttons but skip obvious non-form buttons
+                if (!submitSuccess && form.submitButtons.length > 0) {
+                    console.log(chalk.yellow(`   ⚠️  Using fallback submit buttons from AI...`));
+                    for (const submitButton of form.submitButtons) {
+                        const btnClass = submitButton.selector || '';
+                        const btnText = (submitButton.text || '').toLowerCase();
+                        
+                        // Skip obvious non-form buttons
+                        if (btnClass.includes('search-bar') || 
+                            btnClass.includes('modal__close') ||
+                            btnClass.includes('footer__title') ||
+                            btnText.includes('help') ||
+                            btnText.includes('nutrition')) {
+                            console.log(chalk.gray(`      Skipping non-form button: ${submitButton.text || submitButton.selector}`));
+                            continue;
                         }
                         
-                    } else {
-                        console.log(chalk.red('   ❌ Could not submit the form with any method'));
-                        siteResult.status = 'submit_failed';
-                        siteResult.message = 'Could not submit form with any method';
+                        console.log(chalk.blue(`      Trying submit button: ${submitButton.text || submitButton.selector}`));
+                        submitSuccess = await this.submitFormWithFallbacks(submitButton);
+                        if (submitSuccess) break;
                     }
+                }
+                
+                if (submitSuccess) {
+                    // Wait for response
+                    await this.page.waitForTimeout(5000);
+                    
+                    // Capture form state AFTER submission
+                    console.log(chalk.blue('   📸 Capturing form state AFTER submission...'));
+                    const afterState = await this.captureFormState();
+                    
+                    // Use AI to analyze the form changes
+                    const aiResult = await this.analyzeFormChangesWithAI(beforeState, afterState, url);
+                    
+                    // Analyze the result based on AI analysis
+                    console.log(chalk.cyan('   🔍 FINAL RESULT ANALYSIS:'));
+                    
+                    if (aiResult === 'SUCCESS') {
+                        console.log(chalk.green('   🎉 SUCCESS! AI detected form field disappearance or success messages!'));
+                        siteResult.status = 'success';
+                        siteResult.message = 'AI detected form field disappearance or success messages';
+                        siteResult.success = true;
+                    } else if (aiResult === 'FAILED') {
+                        console.log(chalk.red('   ❌ FAILED! AI detected no form changes or error messages!'));
+                        siteResult.status = 'failed';
+                        siteResult.message = 'AI detected no form changes or error messages';
+                    } else {
+                        console.log(chalk.yellow('   ❓ UNCLEAR! AI could not determine result from form changes.'));
+                        siteResult.status = 'unclear';
+                        siteResult.message = 'AI could not determine result from form changes';
+                    }
+                    
+                } else {
+                    console.log(chalk.red('   ❌ Could not submit the form with any method'));
+                    siteResult.status = 'submit_failed';
+                    siteResult.message = 'Could not submit form with any method';
                 }
             } else {
                 console.log(chalk.red('   ❌ Could not fill the form'));
@@ -1330,13 +2226,57 @@ Was the email opt-in successful based on form field disappearance or success mes
             await this.browser.close();
         }
     }
+
+    async closeCookieBanners() {
+        try {
+            const selectors = [
+                '[id*="cookie" i] button',
+                '[class*="cookie" i] button',
+                '[id*="consent" i] button',
+                '[class*="consent" i] button',
+                '[aria-label*="cookie" i]',
+                'button[aria-label*="accept" i]',
+                'button[aria-label*="agree" i]',
+                'button:has-text("Accept")',
+                'button:has-text("Agree")',
+                'button:has-text("Allow all")',
+                'button:has-text("Allow All")',
+                'button:has-text("I agree")',
+                'button:has-text("Got it")',
+                'button:has-text("Dismiss")'
+            ];
+            for (const sel of selectors) {
+                const els = await this.page.$$(sel).catch(() => []);
+                for (const el of els) {
+                    try {
+                        if (await el.isVisible()) {
+                            await el.click({ timeout: 500 });
+                        }
+                    } catch {}
+                }
+            }
+            await this.page.evaluate(() => {
+                const texts = ['accept', 'agree', 'allow', 'got it', 'dismiss'];
+                const buttons = Array.from(document.querySelectorAll('button, a, [role="button"]'));
+                buttons.forEach(btn => {
+                    const t = (btn.textContent || '').toLowerCase();
+                    const cls = (btn.className || '').toLowerCase();
+                    const id = (btn.id || '').toLowerCase();
+                    const inCookie = cls.includes('cookie') || id.includes('cookie') || cls.includes('consent') || id.includes('consent');
+                    const match = texts.some(x => t.includes(x));
+                    if (inCookie && match) {
+                        try { btn.click(); } catch (e) {}
+                    }
+                });
+            }).catch(() => {});
+        } catch {}
+    }
 }
 
 // Main execution
 async function main() {
     const sites = [
-        'https://www.emilygoldyoga.com/',
-        'https://wthncoaching.com/'
+        'http://4endurance.co.uk/products/absolute-4endurance'
     ];
     
     const email = 'bill.oscar@gmail.com';
